@@ -596,7 +596,13 @@ class Pt extends $ {
       !t.ctrlKey && Math.abs(t.deltaY) > Math.abs(t.deltaX) && this.containPanelScroll(t, t.deltaY);
     }, this.updatePanelHeight = () => {
       cancelAnimationFrame(this.heightFrame ?? 0), this.heightFrame = requestAnimationFrame(() => {
-        const t = window.visualViewport, e = Math.max(0, this.getBoundingClientRect().top + window.scrollY), s = `${Math.max(0, (t?.height ?? window.innerHeight) - e)}px`;
+        const t = window.visualViewport, e = Math.max(
+          0,
+          this.getBoundingClientRect().top + window.scrollY
+        ), s = `${Math.max(
+          0,
+          (t?.height ?? window.innerHeight) - e
+        )}px`;
         this.style.getPropertyValue("--telepath-panel-height") !== s && this.style.setProperty("--telepath-panel-height", s);
       });
     };
@@ -640,9 +646,11 @@ class Pt extends $ {
     if (!(!e || !t.cancelable)) {
       for (const i of t.composedPath()) {
         if (i === this) break;
-        if (!(i instanceof HTMLElement) || !/^(auto|scroll)$/.test(getComputedStyle(i).overflowY)) continue;
+        if (!(i instanceof HTMLElement) || !/^(auto|scroll)$/.test(getComputedStyle(i).overflowY))
+          continue;
         const s = i.scrollHeight - i.clientHeight;
-        if (s > 0 && (e < 0 ? i.scrollTop > 0 : i.scrollTop < s - 1)) return;
+        if (s > 0 && (e < 0 ? i.scrollTop > 0 : i.scrollTop < s - 1))
+          return;
       }
       t.preventDefault();
     }
@@ -1054,7 +1062,7 @@ class Pt extends $ {
     }
     .metrics {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
     .metrics article {
@@ -1938,7 +1946,9 @@ class Pt extends $ {
     return Q(this.language, t, e);
   }
   connectedCallback() {
-    super.connectedCallback(), this.addEventListener("touchstart", this.startPanelTouch, { passive: !0 }), this.addEventListener("touchmove", this.movePanelTouch, { passive: !1 }), this.addEventListener("wheel", this.wheelPanel, { passive: !1 }), this.loadFormControls(), window.addEventListener("resize", this.updatePanelHeight), window.visualViewport?.addEventListener("resize", this.updatePanelHeight), typeof ResizeObserver < "u" && this.parentElement && (this.panelResizeObserver = new ResizeObserver(this.updatePanelHeight), this.panelResizeObserver.observe(this.parentElement)), this.updatePanelHeight(), this.hasUpdated && this.refresh();
+    super.connectedCallback(), this.addEventListener("touchstart", this.startPanelTouch, {
+      passive: !0
+    }), this.addEventListener("touchmove", this.movePanelTouch, { passive: !1 }), this.addEventListener("wheel", this.wheelPanel, { passive: !1 }), this.loadFormControls(), window.addEventListener("resize", this.updatePanelHeight), window.visualViewport?.addEventListener("resize", this.updatePanelHeight), typeof ResizeObserver < "u" && this.parentElement && (this.panelResizeObserver = new ResizeObserver(this.updatePanelHeight), this.panelResizeObserver.observe(this.parentElement)), this.updatePanelHeight(), this.hasUpdated && this.refresh();
   }
   disconnectedCallback() {
     super.disconnectedCallback(), this.removeEventListener("touchstart", this.startPanelTouch), this.removeEventListener("touchmove", this.movePanelTouch), this.removeEventListener("wheel", this.wheelPanel), this.touchPosition = void 0, window.removeEventListener("resize", this.updatePanelHeight), window.visualViewport?.removeEventListener(
@@ -2021,11 +2031,13 @@ class Pt extends $ {
     }
   }
   showSendToast(t) {
-    this.dispatchEvent(new CustomEvent("hass-notification", {
-      detail: { message: this.t(t) },
-      bubbles: !0,
-      composed: !0
-    }));
+    this.dispatchEvent(
+      new CustomEvent("hass-notification", {
+        detail: { message: this.t(t) },
+        bubbles: !0,
+        composed: !0
+      })
+    );
   }
   async send(t, e = !1) {
     const i = this.hass;
@@ -2063,7 +2075,13 @@ class Pt extends $ {
         "busy",
         "storage_unavailable",
         "not_loaded"
-      ].includes(o ?? ""), p = o === "unauthorized" ? this.t("Access denied.") : o === "storage_unavailable" ? this.t("Cannot send: storage unavailable or backup in progress.") : o === "busy" ? this.t("Too many pending sends. Please try again later.") : o === "invalid_signal" ? this.t("This signal has changed. Refresh the catalogue.") : o === "conflict" ? this.t("This command conflicts with an existing command. Refresh the catalogue.") : o === "not_loaded" ? this.t("Telepath is unavailable. The send outcome is unknown.") : this.t("Unknown outcome. Check the same command before sending again.");
+      ].includes(o ?? ""), p = o === "unauthorized" ? this.t("Access denied.") : o === "storage_unavailable" ? this.t("Cannot send: storage unavailable or backup in progress.") : o === "busy" ? this.t("Too many pending sends. Please try again later.") : o === "invalid_signal" ? this.t("This signal has changed. Refresh the catalogue.") : o === "conflict" ? this.t(
+        "This command conflicts with an existing command. Refresh the catalogue."
+      ) : o === "not_loaded" ? this.t(
+        "Telepath is unavailable. The send outcome is unknown."
+      ) : this.t(
+        "Unknown outcome. Check the same command before sending again."
+      );
       this.feedback = {
         ...this.feedback,
         [t.id]: {
@@ -2105,7 +2123,9 @@ class Pt extends $ {
         ...e.command
       });
       if (i !== this.generation) return;
-      s ? this.showResult(t.id, e.command, s) : (this.showSendToast(this.t("Command not found. You can retry the same send.")), this.feedback = {
+      s ? this.showResult(t.id, e.command, s) : (this.showSendToast(
+        this.t("Command not found. You can retry the same send.")
+      ), this.feedback = {
         ...this.feedback,
         [t.id]: {
           ...e,
@@ -2370,13 +2390,17 @@ class Pt extends $ {
             ✕
           </button>
         </div>
-        <p class="preview">${this.t("Organize shared signals. Their history is preserved.")}</p>
+        <p class="preview">
+          ${this.t("Organize shared signals. Their history is preserved.")}
+        </p>
         <button
           @click=${() => {
       this.categoryEditing = null, this.editorMessage = "";
     }}
           ?disabled=${this.saving || this.backupActive}
-        >${this.t("Add a category")}</button>
+        >
+          ${this.t("Add a category")}
+        </button>
         <div class="category-list">
           ${this.categories.map(
       (t) => d`<div class="category-row">
@@ -2386,16 +2410,24 @@ class Pt extends $ {
                 ></ha-icon>
                 <span
                   >${t.label}<small
-                    >${t.archived ? this.t("Archived") : this.t("{count} signal(s)", { count: this.catalogue.filter((e) => !e.archived && e.category_id === t.id).length })}</small
+                    >${t.archived ? this.t("Archived") : this.t("{count} signal(s)", {
+        count: this.catalogue.filter(
+          (e) => !e.archived && e.category_id === t.id
+        ).length
+      })}</small
                   ></span
                 >
                 <button
-                  aria-label=${this.t("Edit category {name}", { name: t.label })}
+                  aria-label=${this.t("Edit category {name}", {
+        name: t.label
+      })}
                   @click=${() => {
         this.categoryEditing = t, this.editorMessage = "";
       }}
                   ?disabled=${this.saving || this.backupActive}
-                >${this.t("Edit")}</button>
+                >
+                  ${this.t("Edit")}
+                </button>
               </div>`
     )}
         </div>
@@ -2437,7 +2469,9 @@ class Pt extends $ {
           .value=${t?.label ?? ""}
         ></ha-input>
         ${this.renderIconPicker(t?.icon ?? "mdi:folder-outline")}
-        <p class="preview">${this.t("Archiving preserves associated signals and their history.")}</p>
+        <p class="preview">
+          ${this.t("Archiving preserves associated signals and their history.")}
+        </p>
         <p role="status">${this.t(this.editorMessage)}</p>
         <div class="dialog-actions">
           ${t ? d`<button
@@ -2451,7 +2485,9 @@ class Pt extends $ {
             type="button"
             ?disabled=${this.saving}
             @click=${this.closeEditor}
-          >${this.t("Cancel")}</button>
+          >
+            ${this.t("Cancel")}
+          </button>
           <button class="primary" ?disabled=${this.saving || this.backupActive}>
             ${this.saving ? this.t("Saving…") : this.t("Save")}
           </button>
@@ -2536,7 +2572,11 @@ class Pt extends $ {
         }))
       ]
     )}
-        <p class="preview">${this.t("The name, icon and message appear on the button and in the notification. Past emissions keep their original definition.")}</p>
+        <p class="preview">
+          ${this.t(
+      "The name, icon and message appear on the button and in the notification. Past emissions keep their original definition."
+    )}
+        </p>
         <p role="status">${this.t(this.editorMessage)}</p>
         <div class="dialog-actions">
           ${t ? d`<button
@@ -2550,7 +2590,8 @@ class Pt extends $ {
     })}
               >
                 <ha-icon icon="mdi:archive-outline" aria-hidden="true"></ha-icon
-                >${this.t("Archive")}</button>` : ""}
+                >${this.t("Archive")}
+              </button>` : ""}
           <button
             class="primary"
             type="submit"
@@ -2562,7 +2603,9 @@ class Pt extends $ {
             type="button"
             ?disabled=${this.saving}
             @click=${this.closeEditor}
-          >${this.t("Cancel")}</button>
+          >
+            ${this.t("Cancel")}
+          </button>
         </div>
       </form>
     </dialog>`;
@@ -2598,7 +2641,10 @@ class Pt extends $ {
   renderStatistics() {
     const t = this.statistics;
     return d`<div class="statistics-content">
-      <form class="statistics" @submit=${(e) => e.preventDefault()}>
+      <form
+        class="statistics"
+        @submit=${(e) => e.preventDefault()}
+      >
         ${this.renderSelect(
       "days",
       this.t("Rolling period"),
@@ -2611,42 +2657,66 @@ class Pt extends $ {
         this.loadStatistics();
       }
     )}
-        ${this.renderSelect("direction", this.t("Direction"), "both", [
-      { value: "both", label: this.t("Both directions") },
-      { value: "sent", label: this.t("Sent by me") },
-      { value: "received", label: this.t("Received by me") }
-    ], () => {
-      this.loadStatistics();
-    })}
-        ${this.renderSelect("category_id", this.t("Historical category"), "all", [
-      { value: "all", label: this.t("All categories") },
-      { value: "", label: this.t("Uncategorized") },
-      ...this.categories.map((e) => ({
-        value: e.id,
-        label: `${e.label}${e.archived ? this.t(" (archived)") : ""}`
-      }))
-    ], () => {
-      this.loadStatistics();
-    })}
+        ${this.renderSelect(
+      "direction",
+      this.t("Direction"),
+      "both",
+      [
+        { value: "both", label: this.t("Both directions") },
+        { value: "sent", label: this.t("Sent by me") },
+        { value: "received", label: this.t("Received by me") }
+      ],
+      () => {
+        this.loadStatistics();
+      }
+    )}
+        ${this.renderSelect(
+      "category_id",
+      this.t("Historical category"),
+      "all",
+      [
+        { value: "all", label: this.t("All categories") },
+        { value: "", label: this.t("Uncategorized") },
+        ...this.categories.map((e) => ({
+          value: e.id,
+          label: `${e.label}${e.archived ? this.t(" (archived)") : ""}`
+        }))
+      ],
+      () => {
+        this.loadStatistics();
+      }
+    )}
       </form>
       <p role="status">
         ${this.statisticsBusy ? this.t("Loading…") : this.t(this.statisticsMessage)}
       </p>
       ${t ? d`<div class="metrics">
               <article>
-                <span>${this.t("Total emissions")}</span><strong>${t.total}</strong>
+                <span>${this.t("Total emissions")}</span
+                ><strong>${t.total}</strong>
               </article>
               <article>
                 <span>${this.t("Sent")}</span><strong>${t.sent}</strong>
               </article>
               <article>
-                <span>${this.t("Received")}</span><strong>${t.received}</strong>
+                <span>${this.t("Received")}</span
+                ><strong>${t.received}</strong>
               </article>
             </div>
             <p class="notice">
-              ${this.t("{total} recorded emission(s): {sent} sent, {received} received. Time zone: {zone}. Notifications and unpersisted emissions are not counted.", { total: t.total, sent: t.sent, received: t.received, zone: t.time_zone })}
+              ${this.t(
+      "{total} recorded emission(s): {sent} sent, {received} received. Time zone: {zone}. Notifications and unpersisted emissions are not counted.",
+      {
+        total: t.total,
+        sent: t.sent,
+        received: t.received,
+        zone: t.time_zone
+      }
+    )}
             </p>
-            ${t.total === 0 ? d`<p>${this.t("No emissions recorded for these filters.")}</p>` : ""}
+            ${t.total === 0 ? d`<p>
+                  ${this.t("No emissions recorded for these filters.")}
+                </p>` : ""}
             ${this.activeTab === "statistics" ? d`<telepath-statistics-charts
                   .data=${t}
                   .theme=${this.hass?.themes}
@@ -2662,7 +2732,9 @@ class Pt extends $ {
                 tabindex="0"
               >
                 <table>
-                  <caption>${this.t("Each version keeps its label and scale.")}</caption>
+                  <caption>
+                    ${this.t("Each version keeps its label and scale.")}
+                  </caption>
                   <thead>
                     <tr>
                       <th>${this.t("Signal")}</th>
@@ -2731,7 +2803,10 @@ class Pt extends $ {
               </div>
               <h3>${this.t("Distribution by day and hour")}</h3>
               <p>
-                ${this.t("Counts in local time ({zone}). Repeated hours are added to the same cell.", { zone: t.time_zone })}
+                ${this.t(
+      "Counts in local time ({zone}). Repeated hours are added to the same cell.",
+      { zone: t.time_zone }
+    )}
               </p>
               <div
                 class="table-scroll"
@@ -2740,7 +2815,9 @@ class Pt extends $ {
                 tabindex="0"
               >
                 <table>
-                  <caption>${this.t("Number of emissions by weekday and hour")}</caption>
+                  <caption>
+                    ${this.t("Number of emissions by weekday and hour")}
+                  </caption>
                   <thead>
                     <tr>
                       <th>${this.t("Day")}</th>
@@ -2783,7 +2860,13 @@ class Pt extends $ {
               >
                 <table>
                   <caption>
-                    ${this.t("Chronological order; UTC offsets distinguish repeated hours. Showing the latest {count} emission(s) of {total}.", { count: t.timeline?.length ?? 0, total: t.total })}
+                    ${this.t(
+      "Chronological order; UTC offsets distinguish repeated hours. Showing the latest {count} emission(s) of {total}.",
+      {
+        count: t.timeline?.length ?? 0,
+        total: t.total
+      }
+    )}
                   </caption>
                   <thead>
                     <tr>
@@ -2894,7 +2977,9 @@ class Pt extends $ {
                     <button
                       class="favorite"
                       title=${this.t("Add or remove from favorites")}
-                      aria-label=${this.t("Favorite: {name}", { name: s.label })}
+                      aria-label=${this.t("Favorite: {name}", {
+          name: s.label
+        })}
                       aria-pressed=${this.preferences.favorites.includes(
           s.id
         )}
@@ -2914,7 +2999,9 @@ class Pt extends $ {
                     </button>
                     <button
                       class="edit-signal"
-                      aria-label=${this.t("Edit: {name}", { name: s.label })}
+                      aria-label=${this.t("Edit: {name}", {
+          name: s.label
+        })}
                       title=${this.t("Edit")}
                       ?disabled=${this.saving || this.backupActive}
                       @click=${() => {
@@ -2926,7 +3013,10 @@ class Pt extends $ {
                     </button>
                     <p class="preview">${s.message}</p>
                     ${s.intensity_min != null && s.intensity_max != null ? d`<p class="catalogue-intensity">
-                          ${this.t("Intensity: {min} to {max}", { min: s.intensity_min, max: s.intensity_max })}
+                          ${this.t("Intensity: {min} to {max}", {
+          min: s.intensity_min,
+          max: s.intensity_max
+        })}
                         </p>` : ""}
                   </div>` : d`<div class="send-row">
                     <ha-icon .icon=${s.icon} aria-hidden="true"></ha-icon
@@ -2934,7 +3024,9 @@ class Pt extends $ {
                     ><button
                       class="send send-action"
                       title=${this.t("Send: {name}", { name: s.label })}
-                      aria-label=${this.t("Send: {name}", { name: s.label })}
+                      aria-label=${this.t("Send: {name}", {
+          name: s.label
+        })}
                       ?disabled=${!this.hass?.connected || this.backupActive || !!a?.busy || !!a?.uncertain}
                       @click=${() => this.send(s)}
                     >
@@ -2956,8 +3048,13 @@ class Pt extends $ {
                       min="0"
                       max=${s.intensity_max}
                       step="1"
-                      aria-label=${this.t("Intensity for {name}", { name: s.label })}
-                      aria-valuetext=${this.intensities[s.id] === void 0 ? this.t("No intensity") : this.t("{value} out of {max}", { value: this.intensities[s.id], max: s.intensity_max })}
+                      aria-label=${this.t("Intensity for {name}", {
+          name: s.label
+        })}
+                      aria-valuetext=${this.intensities[s.id] === void 0 ? this.t("No intensity") : this.t("{value} out of {max}", {
+          value: this.intensities[s.id],
+          max: s.intensity_max
+        })}
                       ?disabled=${!this.hass?.connected || this.backupActive || !!a?.busy || !!a?.uncertain}
                       .value=${String(this.intensities[s.id] ?? 0)}
                       @input=${(r) => {
@@ -2982,13 +3079,17 @@ class Pt extends $ {
                     >
                   </label>` : ""}
               ${!t && a ? d`${a.uncertain ? d`<button
-                          ?disabled=${a.busy || !this.hass?.connected}
-                          @click=${() => this.send(s, !0)}
-                        >${this.t("Retry the same send")}</button>` : ""}
-                    ${a.result?.persistence === "pending" ? d`<button
-                          ?disabled=${a.busy || !this.hass?.connected}
-                          @click=${() => this.checkStatus(s)}
-                        >${this.t("Check persistence")}</button>` : ""}` : ""}
+                        ?disabled=${a.busy || !this.hass?.connected}
+                        @click=${() => this.send(s, !0)}
+                      >
+                        ${this.t("Retry the same send")}
+                      </button>` : ""}
+                  ${a.result?.persistence === "pending" ? d`<button
+                        ?disabled=${a.busy || !this.hass?.connected}
+                        @click=${() => this.checkStatus(s)}
+                      >
+                        ${this.t("Check persistence")}
+                      </button>` : ""}` : ""}
             </article>`;
       }
     )}
@@ -2996,7 +3097,11 @@ class Pt extends $ {
       ${!e && !this.catalogue.some((s) => !s.archived) ? d`<div class="empty-state">
             <ha-icon icon="mdi:message-outline"></ha-icon>
             <h3>${this.t("No signals available")}</h3>
-            <p>${this.t("Create or restore a signal in the catalogue to get started.")}</p>
+            <p>
+              ${this.t(
+      "Create or restore a signal in the catalogue to get started."
+    )}
+            </p>
           </div>` : ""}
     `;
   }
@@ -3005,7 +3110,11 @@ class Pt extends $ {
     return !e.length && !t ? d`<div class="empty-state">
         <ha-icon icon="mdi:message-outline"></ha-icon>
         <h3>${this.t("No signals available")}</h3>
-        <p>${this.t("Create or restore a signal in the catalogue to get started.")}</p>
+        <p>
+          ${this.t(
+      "Create or restore a signal in the catalogue to get started."
+    )}
+        </p>
       </div>` : [
       .../* @__PURE__ */ new Set([
         ...this.categories.map((s) => s.id),
@@ -3030,14 +3139,19 @@ class Pt extends $ {
           ></ha-icon
           >${o}<span class="section-count">${r.length}</span>
         </h3>
-        ${r.length ? this.renderSignals(t, r, o) : d`<p class="category-drop-hint">${this.t("Drop a signal here to assign it to this category.")}</p>`}
+        ${r.length ? this.renderSignals(t, r, o) : d`<p class="category-drop-hint">
+              ${this.t("Drop a signal here to assign it to this category.")}
+            </p>`}
       </section>`;
     });
   }
   async debugNotify(t) {
     t.preventDefault();
-    const e = t.currentTarget, i = new FormData(e), s = this.catalogue.find((h) => h.id === i.get("signal_id")), a = this.hass;
-    if (!s || !a?.connected || this.debugBusy || this.backupActive) return;
+    const e = t.currentTarget, i = new FormData(e), s = this.catalogue.find(
+      (h) => h.id === i.get("signal_id")
+    ), a = this.hass;
+    if (!s || !a?.connected || this.debugBusy || this.backupActive)
+      return;
     const r = this.generation;
     this.debugBusy = !0, this.debugMessage = "";
     try {
@@ -3052,14 +3166,21 @@ class Pt extends $ {
       this.debugMessage = Object.entries(h.notifications).map(([o, c]) => `${o}: ${this.t(c)}`).join(" · ");
     } catch {
       if (r !== this.generation) return;
-      this.debugMessage = this.t("Test outcome unknown. Check the phone before trying again.");
+      this.debugMessage = this.t(
+        "Test outcome unknown. Check the phone before trying again."
+      );
     } finally {
       r === this.generation && (this.debugBusy = !1);
     }
   }
   async clearHistory() {
     const t = this.hass;
-    if (!t?.connected || this.historyBusy || this.backupActive || !window.confirm(this.t("Permanently delete all shared exchange history? This cannot be undone."))) return;
+    if (!t?.connected || this.historyBusy || this.backupActive || !window.confirm(
+      this.t(
+        "Permanently delete all shared exchange history? This cannot be undone."
+      )
+    ))
+      return;
     const e = this.generation;
     this.historyBusy = !0, this.historyMessage = "";
     try {
@@ -3067,25 +3188,55 @@ class Pt extends $ {
       ++this.statisticsRequest, this.statisticsBusy = !1, this.statistics = void 0, this.feedback = {}, this.historyMessage = this.t("History deleted.");
     } catch (i) {
       if (e !== this.generation) return;
-      this.historyMessage = this.t(i?.code === "busy" ? "A send is in progress. Try again once it has finished." : "Deletion not confirmed. Please try again.");
+      this.historyMessage = this.t(
+        i?.code === "busy" ? "A send is in progress. Try again once it has finished." : "Deletion not confirmed. Please try again."
+      );
     } finally {
       this.historyBusy = !1;
     }
   }
   renderDebug() {
-    return d`<details ?open=${this.debugOpen} @toggle=${(t) => {
+    return d`<details
+      ?open=${this.debugOpen}
+      @toggle=${(t) => {
       this.debugOpen = t.currentTarget.open;
-    }}>
+    }}
+    >
       <summary>Debug</summary>
-      <p>${this.t("Send a TEST notification without adding it to history. A successful call does not confirm delivery. Scaled signals use their minimum intensity.")}</p>
+      <p>
+        ${this.t(
+      "Send a TEST notification without adding it to history. A successful call does not confirm delivery. Scaled signals use their minimum intensity."
+    )}
+      </p>
       <form @submit=${this.debugNotify}>
-        <label>${this.t("Recipient")}<select name="recipient_id" required ?disabled=${this.debugBusy}>
-          ${this.participants.map((t) => d`<option value=${t.id}>${t.name}</option>`)}
-        </select></label>
-        <label>${this.t("Signal")}<select name="signal_id" required ?disabled=${this.debugBusy}>
-          ${this.catalogue.filter((t) => !t.archived).map((t) => d`<option value=${t.id}>${t.label}</option>`)}
-        </select></label>
-        <button type="submit" ?disabled=${this.debugBusy || this.backupActive || !this.catalogue.some((t) => !t.archived)}>${this.t("Send test notification")}</button>
+        <label
+          >${this.t("Recipient")}<select
+            name="recipient_id"
+            required
+            ?disabled=${this.debugBusy}
+          >
+            ${this.participants.map(
+      (t) => d`<option value=${t.id}>${t.name}</option>`
+    )}
+          </select></label
+        >
+        <label
+          >${this.t("Signal")}<select
+            name="signal_id"
+            required
+            ?disabled=${this.debugBusy}
+          >
+            ${this.catalogue.filter((t) => !t.archived).map(
+      (t) => d`<option value=${t.id}>${t.label}</option>`
+    )}
+          </select></label
+        >
+        <button
+          type="submit"
+          ?disabled=${this.debugBusy || this.backupActive || !this.catalogue.some((t) => !t.archived)}
+        >
+          ${this.t("Send test notification")}
+        </button>
       </form>
       <p role="status">${this.debugMessage}</p>
     </details>`;
@@ -3161,7 +3312,9 @@ class Pt extends $ {
         ${this.authorized ? "" : d`<div class="empty-state" role="status">
               <ha-icon icon="mdi:message-outline" aria-hidden="true"></ha-icon>
               <h2>Telepath</h2>
-              <p>${this.busy ? this.t("Connecting to Telepath…") : this.t(this.status)}</p>
+              <p>
+                ${this.busy ? this.t("Connecting to Telepath…") : this.t(this.status)}
+              </p>
             </div>`}
         ${this.authorized ? d`
               <section
@@ -3181,12 +3334,22 @@ class Pt extends $ {
                     >
                       <h3 id="favorites-heading">
                         <ha-icon icon="mdi:star" aria-hidden="true"></ha-icon
-                        >${this.t("Favorites")}<span class="section-count">${t.length}</span>
+                        >${this.t("Favorites")}<span class="section-count"
+                          >${t.length}</span
+                        >
                       </h3>
-                      ${this.renderSignals(!1, t, this.t("Favorite signals"))}
+                      ${this.renderSignals(
+      !1,
+      t,
+      this.t("Favorite signals")
+    )}
                     </section>` : ""}
                 ${this.renderCategorySections()}
-                <p class="notice">${this.t("A successful call does not guarantee delivery or reading.")}</p>
+                <p class="notice">
+                  ${this.t(
+      "A successful call does not guarantee delivery or reading."
+    )}
+                </p>
               </section>
               <section
                 role="tabpanel"
@@ -3199,34 +3362,49 @@ class Pt extends $ {
                   <div>
                     <span class="eyebrow">${this.t("Your own words")}</span>
                     <h2>${this.t("The shared catalogue")}</h2>
-                    <p>${this.t("Create your signals and arrange their display order.")}</p>
+                    <p>
+                      ${this.t(
+      "Create your signals and arrange their display order."
+    )}
+                    </p>
                   </div>
                   <div class="catalogue-toolbar">
                     <button
                       @click=${() => {
       this.categoriesOpen = !0;
     }}
-                    >${this.t("Manage categories")}</button
+                    >
+                      ${this.t("Manage categories")}</button
                     ><button
                       class="primary"
                       ?disabled=${this.saving || this.backupActive}
                       @click=${() => {
       this.editing = null, this.editorMessage = "";
     }}
-                    >${this.t("Create a signal")}</button>
+                    >
+                      ${this.t("Create a signal")}
+                    </button>
                   </div>
                 </div>
-                <p class="notice">${this.t("Stars mark your personal favorites in Send.")}</p>
+                <p class="notice">
+                  ${this.t("Stars mark your personal favorites in Send.")}
+                </p>
                 <p role="status">${this.t(this.preferencesMessage)}</p>
 
-                <p role="status" aria-live="polite">${this.t(this.editorMessage)}</p>
+                <p role="status" aria-live="polite">
+                  ${this.t(this.editorMessage)}
+                </p>
                 ${this.renderCategorySections(!0)}
                 <details>
                   <summary>
                     ${this.t("Archived signals ·")}
                     ${this.catalogue.filter((i) => i.archived).length}
                   </summary>
-                  <p>${this.t("Restoring makes the signal available for new sends and preserves its history.")}</p>
+                  <p>
+                    ${this.t(
+      "Restoring makes the signal available for new sends and preserves its history."
+    )}
+                  </p>
                   ${this.catalogue.filter((i) => i.archived).map(
       (i) => d`<article>
                           <h3>${i.label}</h3>
@@ -3241,7 +3419,9 @@ class Pt extends $ {
         version: i.version,
         restore: !0
       })}
-                          >${this.t("Restore")}</button>
+                          >
+                            ${this.t("Restore")}
+                          </button>
                         </article>`
     )}
                 </details>
@@ -3260,17 +3440,31 @@ class Pt extends $ {
                 </div>
                 ${this.renderStatistics()}
               </section>
-              <section role="tabpanel" tabindex="0" id="panel-advanced"
-                aria-labelledby="tab-advanced" ?hidden=${this.activeTab !== "advanced"}>
+              <section
+                role="tabpanel"
+                tabindex="0"
+                id="panel-advanced"
+                aria-labelledby="tab-advanced"
+                ?hidden=${this.activeTab !== "advanced"}
+              >
                 <div class="page-heading"><h2>${this.t("Advanced")}</h2></div>
                 ${this.renderDebug()}
                 ${this.hass?.user.is_admin ? d`<section>
-                  <h3>${this.t("History")}</h3>
-                  <p>${this.t("Permanently deletes exchange history for both participants. Signals, categories and preferences are preserved.")}</p>
-                  <button class="clear-history" ?disabled=${this.historyBusy || this.backupActive || !this.hass?.connected}
-                    @click=${this.clearHistory}>${this.t("Delete all history")}</button>
-                  <p role="status">${this.historyMessage}</p>
-                </section>` : ""}
+                      <h3>${this.t("History")}</h3>
+                      <p>
+                        ${this.t(
+      "Permanently deletes exchange history for both participants. Signals, categories and preferences are preserved."
+    )}
+                      </p>
+                      <button
+                        class="clear-history"
+                        ?disabled=${this.historyBusy || this.backupActive || !this.hass?.connected}
+                        @click=${this.clearHistory}
+                      >
+                        ${this.t("Delete all history")}
+                      </button>
+                      <p role="status">${this.historyMessage}</p>
+                    </section>` : ""}
               </section>
             ` : ""}
       </main>
