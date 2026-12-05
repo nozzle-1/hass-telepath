@@ -1,4 +1,4 @@
-import { t as Q, l as ot } from "./localize-DueRnekv.js";
+import { t as Q, l as ot } from "./localize-i54ca2kH.js";
 const T = globalThis, B = T.ShadowRoot && (T.ShadyCSS === void 0 || T.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, U = /* @__PURE__ */ Symbol(), I = /* @__PURE__ */ new WeakMap();
 let tt = class {
   constructor(t, e, i) {
@@ -25,7 +25,7 @@ const ht = (n) => new tt(typeof n == "string" ? n : n + "", void 0, U), et = (n,
     throw Error("Value passed to 'css' function must be a 'css' function result: " + r + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(s) + n[a + 1], n[0]);
   return new tt(e, n, U);
-}, dt = (n, t) => {
+}, lt = (n, t) => {
   if (B) n.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
     const i = document.createElement("style"), s = T.litNonce;
@@ -36,7 +36,7 @@ const ht = (n) => new tt(typeof n == "string" ? n : n + "", void 0, U), et = (n,
   for (const i of t.cssRules) e += i.cssText;
   return ht(e);
 })(n) : n;
-const { is: lt, defineProperty: ct, getOwnPropertyDescriptor: pt, getOwnPropertyNames: gt, getOwnPropertySymbols: ut, getPrototypeOf: mt } = Object, D = globalThis, F = D.trustedTypes, vt = F ? F.emptyScript : "", ft = D.reactiveElementPolyfillSupport, A = (n, t) => n, H = { toAttribute(n, t) {
+const { is: ct, defineProperty: dt, getOwnPropertyDescriptor: pt, getOwnPropertyNames: gt, getOwnPropertySymbols: ut, getPrototypeOf: mt } = Object, D = globalThis, F = D.trustedTypes, vt = F ? F.emptyScript : "", bt = D.reactiveElementPolyfillSupport, A = (n, t) => n, H = { toAttribute(n, t) {
   switch (t) {
     case Boolean:
       n = n ? vt : null;
@@ -64,7 +64,7 @@ const { is: lt, defineProperty: ct, getOwnPropertyDescriptor: pt, getOwnProperty
       }
   }
   return e;
-} }, it = (n, t) => !lt(n, t), V = { attribute: !0, type: String, converter: H, reflect: !1, useDefault: !1, hasChanged: it };
+} }, it = (n, t) => !ct(n, t), V = { attribute: !0, type: String, converter: H, reflect: !1, useDefault: !1, hasChanged: it };
 Symbol.metadata ??= /* @__PURE__ */ Symbol("metadata"), D.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let x = class extends HTMLElement {
   static addInitializer(t) {
@@ -76,7 +76,7 @@ let x = class extends HTMLElement {
   static createProperty(t, e = V) {
     if (e.state && (e.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((e = Object.create(e)).wrapped = !0), this.elementProperties.set(t, e), !e.noAccessor) {
       const i = /* @__PURE__ */ Symbol(), s = this.getPropertyDescriptor(t, i, e);
-      s !== void 0 && ct(this.prototype, t, s);
+      s !== void 0 && dt(this.prototype, t, s);
     }
   }
   static getPropertyDescriptor(t, e, i) {
@@ -86,8 +86,8 @@ let x = class extends HTMLElement {
       this[e] = r;
     } };
     return { get: s, set(r) {
-      const d = s?.call(this);
-      a?.call(this, r), this.requestUpdate(t, d, i);
+      const l = s?.call(this);
+      a?.call(this, r), this.requestUpdate(t, l, i);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
@@ -147,7 +147,7 @@ let x = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return dt(t, this.constructor.elementStyles), t;
+    return lt(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((t) => t.hostConnected?.());
@@ -172,8 +172,8 @@ let x = class extends HTMLElement {
     if (s !== void 0 && this._$Em !== s) {
       const a = i.getPropertyOptions(s), r = typeof a.converter == "function" ? { fromAttribute: a.converter } : a.converter?.fromAttribute !== void 0 ? a.converter : H;
       this._$Em = s;
-      const d = r.fromAttribute(e, a.type);
-      this[s] = d ?? this._$Ej?.get(s) ?? d, this._$Em = null;
+      const l = r.fromAttribute(e, a.type);
+      this[s] = l ?? this._$Ej?.get(s) ?? l, this._$Em = null;
     }
   }
   requestUpdate(t, e, i, s = !1, a) {
@@ -209,8 +209,8 @@ let x = class extends HTMLElement {
       }
       const i = this.constructor.elementProperties;
       if (i.size > 0) for (const [s, a] of i) {
-        const { wrapped: r } = a, d = this[s];
-        r !== !0 || this._$AL.has(s) || d === void 0 || this.C(s, void 0, a, d);
+        const { wrapped: r } = a, l = this[s];
+        r !== !0 || this._$AL.has(s) || l === void 0 || this.C(s, void 0, a, l);
       }
     }
     let t = !1;
@@ -247,10 +247,10 @@ let x = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[A("elementProperties")] = /* @__PURE__ */ new Map(), x[A("finalized")] = /* @__PURE__ */ new Map(), ft?.({ ReactiveElement: x }), (D.reactiveElementVersions ??= []).push("2.1.2");
-const N = globalThis, W = (n) => n, P = N.trustedTypes, Y = P ? P.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, st = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, at = "?" + v, bt = `<${at}>`, y = document, z = () => y.createComment(""), S = (n) => n === null || typeof n != "object" && typeof n != "function", q = Array.isArray, yt = (n) => q(n) || typeof n?.[Symbol.iterator] == "function", O = `[ 	
-\f\r]`, k = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, X = /-->/g, K = />/g, f = RegExp(`>|${O}(?:([^\\s"'>=/]+)(${O}*=${O}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Z = /'/g, J = /"/g, rt = /^(?:script|style|textarea|title)$/i, xt = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), h = xt(1), w = /* @__PURE__ */ Symbol.for("lit-noChange"), g = /* @__PURE__ */ Symbol.for("lit-nothing"), G = /* @__PURE__ */ new WeakMap(), b = y.createTreeWalker(y, 129);
+x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[A("elementProperties")] = /* @__PURE__ */ new Map(), x[A("finalized")] = /* @__PURE__ */ new Map(), bt?.({ ReactiveElement: x }), (D.reactiveElementVersions ??= []).push("2.1.2");
+const N = globalThis, W = (n) => n, P = N.trustedTypes, Y = P ? P.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, st = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, at = "?" + v, ft = `<${at}>`, y = document, z = () => y.createComment(""), S = (n) => n === null || typeof n != "object" && typeof n != "function", q = Array.isArray, yt = (n) => q(n) || typeof n?.[Symbol.iterator] == "function", O = `[ 	
+\f\r]`, k = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, X = /-->/g, K = />/g, b = RegExp(`>|${O}(?:([^\\s"'>=/]+)(${O}*=${O}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Z = /'/g, J = /"/g, rt = /^(?:script|style|textarea|title)$/i, xt = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), h = xt(1), w = /* @__PURE__ */ Symbol.for("lit-noChange"), g = /* @__PURE__ */ Symbol.for("lit-nothing"), G = /* @__PURE__ */ new WeakMap(), f = y.createTreeWalker(y, 129);
 function nt(n, t) {
   if (!q(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Y !== void 0 ? Y.createHTML(t) : t;
@@ -258,12 +258,12 @@ function nt(n, t) {
 const $t = (n, t) => {
   const e = n.length - 1, i = [];
   let s, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = k;
-  for (let d = 0; d < e; d++) {
-    const o = n[d];
-    let l, p, c = -1, u = 0;
-    for (; u < o.length && (r.lastIndex = u, p = r.exec(o), p !== null); ) u = r.lastIndex, r === k ? p[1] === "!--" ? r = X : p[1] !== void 0 ? r = K : p[2] !== void 0 ? (rt.test(p[2]) && (s = RegExp("</" + p[2], "g")), r = f) : p[3] !== void 0 && (r = f) : r === f ? p[0] === ">" ? (r = s ?? k, c = -1) : p[1] === void 0 ? c = -2 : (c = r.lastIndex - p[2].length, l = p[1], r = p[3] === void 0 ? f : p[3] === '"' ? J : Z) : r === J || r === Z ? r = f : r === X || r === K ? r = k : (r = f, s = void 0);
-    const m = r === f && n[d + 1].startsWith("/>") ? " " : "";
-    a += r === k ? o + bt : c >= 0 ? (i.push(l), o.slice(0, c) + st + o.slice(c) + v + m) : o + v + (c === -2 ? d : m);
+  for (let l = 0; l < e; l++) {
+    const o = n[l];
+    let c, p, d = -1, u = 0;
+    for (; u < o.length && (r.lastIndex = u, p = r.exec(o), p !== null); ) u = r.lastIndex, r === k ? p[1] === "!--" ? r = X : p[1] !== void 0 ? r = K : p[2] !== void 0 ? (rt.test(p[2]) && (s = RegExp("</" + p[2], "g")), r = b) : p[3] !== void 0 && (r = b) : r === b ? p[0] === ">" ? (r = s ?? k, d = -1) : p[1] === void 0 ? d = -2 : (d = r.lastIndex - p[2].length, c = p[1], r = p[3] === void 0 ? b : p[3] === '"' ? J : Z) : r === J || r === Z ? r = b : r === X || r === K ? r = k : (r = b, s = void 0);
+    const m = r === b && n[l + 1].startsWith("/>") ? " " : "";
+    a += r === k ? o + ft : d >= 0 ? (i.push(c), o.slice(0, d) + st + o.slice(d) + v + m) : o + v + (d === -2 ? l : m);
   }
   return [nt(n, a + (n[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), i];
 };
@@ -272,29 +272,29 @@ class E {
     let s;
     this.parts = [];
     let a = 0, r = 0;
-    const d = t.length - 1, o = this.parts, [l, p] = $t(t, e);
-    if (this.el = E.createElement(l, i), b.currentNode = this.el.content, e === 2 || e === 3) {
-      const c = this.el.content.firstChild;
-      c.replaceWith(...c.childNodes);
+    const l = t.length - 1, o = this.parts, [c, p] = $t(t, e);
+    if (this.el = E.createElement(c, i), f.currentNode = this.el.content, e === 2 || e === 3) {
+      const d = this.el.content.firstChild;
+      d.replaceWith(...d.childNodes);
     }
-    for (; (s = b.nextNode()) !== null && o.length < d; ) {
+    for (; (s = f.nextNode()) !== null && o.length < l; ) {
       if (s.nodeType === 1) {
-        if (s.hasAttributes()) for (const c of s.getAttributeNames()) if (c.endsWith(st)) {
-          const u = p[r++], m = s.getAttribute(c).split(v), M = /([.?@])?(.*)/.exec(u);
-          o.push({ type: 1, index: a, name: M[2], strings: m, ctor: M[1] === "." ? _t : M[1] === "?" ? kt : M[1] === "@" ? At : R }), s.removeAttribute(c);
-        } else c.startsWith(v) && (o.push({ type: 6, index: a }), s.removeAttribute(c));
+        if (s.hasAttributes()) for (const d of s.getAttributeNames()) if (d.endsWith(st)) {
+          const u = p[r++], m = s.getAttribute(d).split(v), M = /([.?@])?(.*)/.exec(u);
+          o.push({ type: 1, index: a, name: M[2], strings: m, ctor: M[1] === "." ? _t : M[1] === "?" ? kt : M[1] === "@" ? At : R }), s.removeAttribute(d);
+        } else d.startsWith(v) && (o.push({ type: 6, index: a }), s.removeAttribute(d));
         if (rt.test(s.tagName)) {
-          const c = s.textContent.split(v), u = c.length - 1;
+          const d = s.textContent.split(v), u = d.length - 1;
           if (u > 0) {
             s.textContent = P ? P.emptyScript : "";
-            for (let m = 0; m < u; m++) s.append(c[m], z()), b.nextNode(), o.push({ type: 2, index: ++a });
-            s.append(c[u], z());
+            for (let m = 0; m < u; m++) s.append(d[m], z()), f.nextNode(), o.push({ type: 2, index: ++a });
+            s.append(d[u], z());
           }
         }
       } else if (s.nodeType === 8) if (s.data === at) o.push({ type: 2, index: a });
       else {
-        let c = -1;
-        for (; (c = s.data.indexOf(v, c + 1)) !== -1; ) o.push({ type: 7, index: a }), c += v.length - 1;
+        let d = -1;
+        for (; (d = s.data.indexOf(v, d + 1)) !== -1; ) o.push({ type: 7, index: a }), d += v.length - 1;
       }
       a++;
     }
@@ -322,16 +322,16 @@ class wt {
   }
   u(t) {
     const { el: { content: e }, parts: i } = this._$AD, s = (t?.creationScope ?? y).importNode(e, !0);
-    b.currentNode = s;
-    let a = b.nextNode(), r = 0, d = 0, o = i[0];
+    f.currentNode = s;
+    let a = f.nextNode(), r = 0, l = 0, o = i[0];
     for (; o !== void 0; ) {
       if (r === o.index) {
-        let l;
-        o.type === 2 ? l = new C(a, a.nextSibling, this, t) : o.type === 1 ? l = new o.ctor(a, o.name, o.strings, this, t) : o.type === 6 && (l = new zt(a, this, t)), this._$AV.push(l), o = i[++d];
+        let c;
+        o.type === 2 ? c = new C(a, a.nextSibling, this, t) : o.type === 1 ? c = new o.ctor(a, o.name, o.strings, this, t) : o.type === 6 && (c = new zt(a, this, t)), this._$AV.push(c), o = i[++l];
       }
-      r !== o?.index && (a = b.nextNode(), r++);
+      r !== o?.index && (a = f.nextNode(), r++);
     }
-    return b.currentNode = y, s;
+    return f.currentNode = y, s;
   }
   p(t) {
     let e = 0;
@@ -412,9 +412,9 @@ class R {
     let r = !1;
     if (a === void 0) t = _(this, t, e, 0), r = !S(t) || t !== this._$AH && t !== w, r && (this._$AH = t);
     else {
-      const d = t;
-      let o, l;
-      for (t = a[0], o = 0; o < a.length - 1; o++) l = _(this, d[i + o], e, o), l === w && (l = this._$AH[o]), r ||= !S(l) || l !== this._$AH[o], l === g ? t = g : t !== g && (t += (l ?? "") + a[o + 1]), this._$AH[o] = l;
+      const l = t;
+      let o, c;
+      for (t = a[0], o = 0; o < a.length - 1; o++) c = _(this, l[i + o], e, o), c === w && (c = this._$AH[o]), r ||= !S(c) || c !== this._$AH[o], c === g ? t = g : t !== g && (t += (c ?? "") + a[o + 1]), this._$AH[o] = c;
     }
     r && !s && this.j(t);
   }
@@ -539,7 +539,7 @@ class Mt extends $ {
     if (this.dispose(), !!this.data) {
       this.loading = !0, this.error = "";
       try {
-        const { renderCharts: e } = await import("./statistics-engine-Bt5Ic1rZ.js");
+        const { renderCharts: e } = await import("./statistics-engine-DBqDUZtk.js");
         if (!this.isConnected || t !== this.revision) return;
         const i = Array.from(this.shadowRoot.querySelectorAll(".chart")), s = () => {
           if (!(!this.isConnected || t !== this.revision) && !i.some((a) => a.getBoundingClientRect().width <= 0))
@@ -577,7 +577,7 @@ function Tt() {
 }
 class Pt extends $ {
   constructor() {
-    super(...arguments), this.historyBusy = !1, this.historyMessage = "", this.debugOpen = !1, this.debugBusy = !1, this.debugMessage = "", this.canSend = !0, this.participants = [], this.activeTab = "send", this.statisticsMessage = "", this.statisticsBusy = !1, this.statisticsRequest = 0, this.categoriesOpen = !1, this.saving = !1, this.dragTouchMove = {
+    super(...arguments), this.historyBusy = !1, this.historyMessage = "", this.debugOpen = !1, this.debugBusy = !1, this.debugMessage = "", this.canSend = !0, this.participants = [], this.activeTab = "send", this.statisticsMessage = "", this.statisticsBusy = !1, this.statisticsRequest = 0, this.duplicating = !1, this.categoriesOpen = !1, this.saving = !1, this.dragTouchMove = {
       passive: !1,
       handleEvent: (t) => {
         this.drag && t.preventDefault();
@@ -1586,7 +1586,7 @@ class Pt extends $ {
     }
     .catalogue-card-header {
       display: grid;
-      grid-template-columns: 40px minmax(0, 1fr) 44px 44px;
+      grid-template-columns: 40px minmax(0, 1fr) 44px 44px 44px;
       grid-template-rows: minmax(44px, auto) auto;
       column-gap: 8px;
       row-gap: 8px;
@@ -1622,6 +1622,7 @@ class Pt extends $ {
       overflow-wrap: anywhere;
     }
     .catalogue-card .favorite,
+    .catalogue-card .duplicate-signal,
     .catalogue-card .edit-signal {
       position: static;
       grid-row: 1;
@@ -1648,7 +1649,10 @@ class Pt extends $ {
     .catalogue-card .edit-signal {
       grid-column: 4;
     }
-    .catalogue-card :is(.favorite, .edit-signal) ha-icon {
+    .catalogue-card .duplicate-signal {
+      grid-column: 5;
+    }
+    .catalogue-card :is(.favorite, .edit-signal, .duplicate-signal) ha-icon {
       display: block;
       --mdc-icon-size: 24px;
       width: 24px;
@@ -1912,7 +1916,7 @@ class Pt extends $ {
     header button,
     nav button,
     .send-card .send,
-    .catalogue-card :is(.favorite, .edit-signal) {
+    .catalogue-card :is(.favorite, .edit-signal, .duplicate-signal) {
       min-height: 44px;
     }
     .send-row {
@@ -2079,15 +2083,15 @@ class Pt extends $ {
       }
     };
     try {
-      const d = await i.callWS({
+      const l = await i.callWS({
         type: "telepath/send",
         ...a
       });
       if (r !== this.generation) return;
-      this.showResult(t.id, a, d), this.intensities = { ...this.intensities, [t.id]: void 0 };
-    } catch (d) {
+      this.showResult(t.id, a, l), this.intensities = { ...this.intensities, [t.id]: void 0 };
+    } catch (l) {
       if (r !== this.generation) return;
-      const o = d?.code, l = [
+      const o = l?.code, c = [
         "unauthorized",
         "invalid_signal",
         "conflict",
@@ -2106,7 +2110,7 @@ class Pt extends $ {
         [t.id]: {
           command: a,
           busy: !1,
-          uncertain: !l || o === "not_loaded",
+          uncertain: !c || o === "not_loaded",
           message: p
         }
       }, this.showSendToast(p), o === "unauthorized" && (this.catalogue = [], this.categories = [], this.preferences = {
@@ -2117,17 +2121,17 @@ class Pt extends $ {
     }
   }
   showResult(t, e, i) {
-    const s = Object.values(i.notifications), a = s.filter((l) => l === "called").length, r = s.filter(
-      (l) => l === "unknown" || l === "timeout"
-    ).length, d = i.persistence === "persisted" ? this.t("Signal saved.") : this.t("History pending: it may be lost in a failure."), o = i.error ? this.t("Unable to complete the send.") : `${this.t("{called}/{total} notification call(s) succeeded.", { called: a, total: s.length })}${r ? this.t(" Some outcomes are unknown.") : ""}`;
-    this.showSendToast(`${d} ${o}`), this.feedback = {
+    const s = Object.values(i.notifications), a = s.filter((c) => c === "called").length, r = s.filter(
+      (c) => c === "unknown" || c === "timeout"
+    ).length, l = i.persistence === "persisted" ? this.t("Signal saved.") : this.t("History pending: it may be lost in a failure."), o = i.error ? this.t("Unable to complete the send.") : `${this.t("{called}/{total} notification call(s) succeeded.", { called: a, total: s.length })}${r ? this.t(" Some outcomes are unknown.") : ""}`;
+    this.showSendToast(`${l} ${o}`), this.feedback = {
       ...this.feedback,
       [t]: {
         command: e,
         busy: !1,
         uncertain: !1,
         result: i,
-        message: `${d} ${o}`
+        message: `${l} ${o}`
       }
     };
   }
@@ -2267,7 +2271,7 @@ class Pt extends $ {
     if (!this.validateForm(e)) return;
     const i = this.formValues(e), s = String(i.get("intensity_max") ?? "");
     await this.editCatalogue({
-      ...this.editing ? { signal_id: this.editing.id, version: this.editing.version } : {},
+      ...this.editing && !this.duplicating ? { signal_id: this.editing.id, version: this.editing.version } : {},
       category_id: i.get("category_id") || null,
       label: i.get("label"),
       message: i.get("message"),
@@ -2307,15 +2311,15 @@ class Pt extends $ {
       "#panel-catalogue .signal-section[data-category]"
     ), a = s?.dataset.category, r = a === "" || this.categories.some((o) => o.id === a && !o.archived) || a === (this.drag.source.category_id ?? "");
     this.dropCategory = r ? a : void 0;
-    const d = s ? i?.closest("article[data-signal]")?.dataset.signal : void 0;
-    this.dropTarget = d !== this.drag.source.id ? d : void 0;
+    const l = s ? i?.closest("article[data-signal]")?.dataset.signal : void 0;
+    this.dropTarget = l !== this.drag.source.id ? l : void 0;
   }
   finishDrag(t, e = !1) {
     this.pendingDrag?.pointer === t.pointerId && this.cancelPendingDrag();
     const i = this.drag;
     if (!i || i.pointer !== t.pointerId) return;
     const s = i.catalogue.find(
-      (d) => d.id === this.dropTarget
+      (l) => l.id === this.dropTarget
     ), a = this.dropCategory;
     if (this.cancelPendingDrag(), this.drag = void 0, this.dropTarget = void 0, this.dropCategory = void 0, e || a === void 0 || i.generation !== this.generation || this.backupActive)
       return;
@@ -2546,7 +2550,7 @@ class Pt extends $ {
       <form class="editor" @submit=${this.saveDefinition}>
         <div class="dialog-heading">
           <h2 id="signal-dialog-title">
-            ${t ? this.t("Edit signal") : this.t("Create a pulse signal")}
+            ${t && !this.duplicating ? this.t("Edit signal") : this.t("Create a pulse signal")}
           </h2>
           <button
             type="button"
@@ -2598,7 +2602,7 @@ class Pt extends $ {
         </p>
         <p role="status">${this.t(this.editorMessage)}</p>
         <div class="dialog-actions">
-          ${t ? h`<button
+          ${t && !this.duplicating ? h`<button
                 class="archive-action"
                 type="button"
                 ?disabled=${this.saving || this.backupActive}
@@ -2636,18 +2640,18 @@ class Pt extends $ {
     const e = this.formValues(t), i = Number(e.get("days")), s = Math.floor(Date.now() / 1e3) + 1, a = this.generation, r = ++this.statisticsRequest;
     this.statistics = void 0, this.statisticsBusy = !0, this.statisticsMessage = "";
     try {
-      const d = await this.hass.callWS({
+      const l = await this.hass.callWS({
         type: "telepath/statistics",
         start: Math.max(0, s - i * 86400),
         end: s,
         direction: e.get("direction"),
         ...e.get("category_id") === "all" ? {} : { category_id: e.get("category_id") || null }
       });
-      a === this.generation && r === this.statisticsRequest && (this.statistics = d);
-    } catch (d) {
+      a === this.generation && r === this.statisticsRequest && (this.statistics = l);
+    } catch (l) {
       if (a !== this.generation || r !== this.statisticsRequest)
         return;
-      const o = d?.code;
+      const o = l?.code;
       this.statisticsMessage = o === "statistics_limit" ? "More than 10,000 emissions: select a shorter period." : "Statistics unavailable. Please try again.", o === "unauthorized" && (this.debugOpen = !1, this.debugBusy = !1, this.debugMessage = "", this.participants = [], this.authorized = !1, this.catalogue = [], this.categories = [], this.preferences = {
         favorites: [],
         send_category: "all",
@@ -3024,11 +3028,23 @@ class Pt extends $ {
                       title=${this.t("Edit")}
                       ?disabled=${this.saving || this.backupActive}
                       @click=${() => {
-          this.editing = s, this.editorMessage = "";
+          this.duplicating = !1, this.editing = s, this.editorMessage = "";
         }}
                     >
                       <ha-icon icon="mdi:pencil" aria-hidden="true"></ha-icon
                       ><span class="sr-only">${this.t("Edit")}</span>
+                    </button>
+                    <button
+                      class="duplicate-signal"
+                      aria-label=${this.t("Duplicate: {name}", { name: s.label })}
+                      title=${this.t("Duplicate")}
+                      ?disabled=${this.saving || this.backupActive}
+                      @click=${() => {
+          this.duplicating = !0, this.editing = { ...s }, this.editorMessage = "";
+        }}
+                    >
+                      <ha-icon icon="mdi:content-copy" aria-hidden="true"></ha-icon>
+                      <span class="sr-only">${this.t("Duplicate")}</span>
                     </button>
                     <p class="preview">${s.message}</p>
                     ${s.intensity_min != null && s.intensity_max != null ? h`<p class="catalogue-intensity">
@@ -3077,22 +3093,22 @@ class Pt extends $ {
                       ?disabled=${!this.hass?.connected || this.backupActive || !!a?.busy || !!a?.uncertain}
                       .value=${String(this.intensities[s.id] ?? 0)}
                       @input=${(r) => {
-          const d = Number(
+          const l = Number(
             r.target.value
           );
           this.intensities = {
             ...this.intensities,
-            [s.id]: d === 0 ? void 0 : d
+            [s.id]: l === 0 ? void 0 : l
           };
         }}
                     />
                     <span class="intensity-graduations" aria-hidden="true"
                       >${Array.from(
           { length: s.intensity_max + 1 },
-          (r, d) => h`<span
-                            class=${(this.intensities[s.id] ?? 0) === d ? "selected" : ""}
-                            style=${`--tick-color: ${this.intensityColor(d)}`}
-                            >${d}</span
+          (r, l) => h`<span
+                            class=${(this.intensities[s.id] ?? 0) === l ? "selected" : ""}
+                            style=${`--tick-color: ${this.intensityColor(l)}`}
+                            >${l}</span
                           >`
         )}</span
                     >
@@ -3142,10 +3158,10 @@ class Pt extends $ {
       ])
     ].map((s, a) => {
       const r = e.filter(
-        (l) => (l.category_id ?? "") === s
-      ), d = this.categories.find((l) => l.id === s);
-      if (!r.length && (!t || d?.archived)) return "";
-      const o = s ? d?.label ?? r[0]?.category_label ?? this.t("Other signals") : this.t("Uncategorized");
+        (c) => (c.category_id ?? "") === s
+      ), l = this.categories.find((c) => c.id === s);
+      if (!r.length && (!t || l?.archived)) return "";
+      const o = s ? l?.label ?? r[0]?.category_label ?? this.t("Other signals") : this.t("Uncategorized");
       return h`<section
         class=${`signal-section ${t && this.dropCategory === s ? "category-drop-target" : ""}`}
         data-category=${s}
@@ -3153,7 +3169,7 @@ class Pt extends $ {
       >
         <h3 id=${`${t ? "catalogue" : "send"}-category-${a}`}>
           <ha-icon
-            .icon=${d?.icon ?? "mdi:folder-outline"}
+            .icon=${l?.icon ?? "mdi:folder-outline"}
             aria-hidden="true"
           ></ha-icon
           >${o}<span class="section-count">${r.length}</span>
@@ -3167,14 +3183,14 @@ class Pt extends $ {
   async debugNotify(t) {
     t.preventDefault();
     const e = t.currentTarget, i = new FormData(e), s = this.catalogue.find(
-      (d) => d.id === i.get("signal_id")
+      (l) => l.id === i.get("signal_id")
     ), a = this.hass;
     if (!s || !a?.connected || this.debugBusy || this.backupActive)
       return;
     const r = this.generation;
     this.debugBusy = !0, this.debugMessage = "";
     try {
-      const d = await a.callWS({
+      const l = await a.callWS({
         type: "telepath/debug/notify",
         recipient_id: i.get("recipient_id"),
         signal_id: s.id,
@@ -3182,7 +3198,7 @@ class Pt extends $ {
         ...s.intensity_min != null ? { intensity: s.intensity_min } : {}
       });
       if (r !== this.generation) return;
-      this.debugMessage = Object.entries(d.notifications).map(([o, l]) => `${o}: ${this.t(l)}`).join(" · ");
+      this.debugMessage = Object.entries(l.notifications).map(([o, c]) => `${o}: ${this.t(c)}`).join(" · ");
     } catch {
       if (r !== this.generation) return;
       this.debugMessage = this.t(
@@ -3420,7 +3436,7 @@ ${e.label}`)) return;
                       class="primary"
                       ?disabled=${this.saving || this.backupActive}
                       @click=${() => {
-      this.editing = null, this.editorMessage = "";
+      this.duplicating = !1, this.editing = null, this.editorMessage = "";
     }}
                     >
                       ${this.t("Create a signal")}
@@ -3449,7 +3465,19 @@ ${e.label}`)) return;
                   ${this.catalogue.filter((i) => i.archived).map(
       (i) => h`<article>
                           <h3>${i.label}</h3>
-                          <p class="preview">${i.message}</p>
+                          <button
+                      class="duplicate-signal"
+                      aria-label=${this.t("Duplicate: {name}", { name: i.label })}
+                      title=${this.t("Duplicate")}
+                      ?disabled=${this.saving || this.backupActive}
+                      @click=${() => {
+        this.duplicating = !0, this.editing = { ...i }, this.editorMessage = "";
+      }}
+                    >
+                      <ha-icon icon="mdi:content-copy" aria-hidden="true"></ha-icon>
+                      <span class="sr-only">${this.t("Duplicate")}</span>
+                    </button>
+                    <p class="preview">${i.message}</p>
                           <small
                             >${i.category_label ?? this.t("Uncategorized")}</small
                           >

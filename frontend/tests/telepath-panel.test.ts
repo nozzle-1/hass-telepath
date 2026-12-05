@@ -473,6 +473,34 @@ describe("catalogue editor", () => {
       (item) => item.textContent?.trim() === text,
     ) as HTMLButtonElement;
 
+  it("duplicates a signal through the prefilled creation form", async () => {
+    const source = { ...signal, category_id: "care", intensity_min: 1, intensity_max: 5 };
+    const callWS = vi.fn().mockResolvedValue({ ...catalogueReady,
+      catalogue: [source], categories: [{ id: "care", label: "Care" }] });
+    const panel = await mount(session(callWS));
+    panel.shadowRoot!.querySelector<HTMLButtonElement>("#tab-catalogue")!.click();
+    await settle(panel);
+    panel.shadowRoot!.querySelector<HTMLButtonElement>(".duplicate-signal")!.click();
+    await settle(panel);
+    const form = panel.shadowRoot!.querySelector("form.editor")!;
+    const value = (name: string) => form.querySelector<HTMLInputElement>(`[name="${name}"]`)!.value;
+    expect(value("label")).toBe(source.label);
+    expect(value("message")).toBe(source.message);
+    expect(value("icon")).toBe(source.icon);
+    expect(value("category_id")).toBe("care");
+    expect(value("intensity_max")).toBe("5");
+    expect(form.querySelector(".archive-action")).toBeNull();
+    expect(form.textContent).toContain("Créer un signal");
+    expect(callWS).toHaveBeenCalledTimes(1);
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await settle(panel);
+    expect(callWS.mock.calls[1][0]).toEqual({
+      type: "telepath/catalogue/edit", label: source.label, message: source.message,
+      icon: source.icon, category_id: "care", intensity_min: 1, intensity_max: 5,
+    });
+    expect(source).toEqual({ ...signal, category_id: "care", intensity_min: 1, intensity_max: 5 });
+  });
+
   it("shows the saved scale and hides the slider after removing it", async () => {
     const scaled = { ...signal, intensity_min: 1, intensity_max: 5 };
     const callWS = vi

@@ -173,5 +173,7 @@
   "History is preserved. Deleting a category leaves its signals uncategorized.": "History is preserved. Deleting a category leaves its signals uncategorized.",
   "Permanently delete this item? History is preserved. Category signals become uncategorized.": "Permanently delete this item? History is preserved. Category signals become uncategorized.",
   "Item deleted.": "Item deleted.",
-  "Deletion not confirmed. Please refresh and try again.": "Deletion not confirmed. Please refresh and try again."
+  "Deletion not confirmed. Please refresh and try again.": "Deletion not confirmed. Please refresh and try again.",
+  "Duplicate": "Duplicate",
+  "Duplicate: {name}": "Duplicate: {name}"
 }

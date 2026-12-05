@@ -152,6 +152,7 @@ export class TelepathPanel extends LitElement {
   private statisticsRequest = 0;
   hass?: HomeAssistant;
   private editing: Signal | null | undefined;
+  private duplicating = false;
   private categoryEditing: Category | null | undefined;
   private categoriesOpen = false;
   private saving = false;
@@ -1190,7 +1191,7 @@ export class TelepathPanel extends LitElement {
     }
     .catalogue-card-header {
       display: grid;
-      grid-template-columns: 40px minmax(0, 1fr) 44px 44px;
+      grid-template-columns: 40px minmax(0, 1fr) 44px 44px 44px;
       grid-template-rows: minmax(44px, auto) auto;
       column-gap: 8px;
       row-gap: 8px;
@@ -1226,6 +1227,7 @@ export class TelepathPanel extends LitElement {
       overflow-wrap: anywhere;
     }
     .catalogue-card .favorite,
+    .catalogue-card .duplicate-signal,
     .catalogue-card .edit-signal {
       position: static;
       grid-row: 1;
@@ -1252,7 +1254,10 @@ export class TelepathPanel extends LitElement {
     .catalogue-card .edit-signal {
       grid-column: 4;
     }
-    .catalogue-card :is(.favorite, .edit-signal) ha-icon {
+    .catalogue-card .duplicate-signal {
+      grid-column: 5;
+    }
+    .catalogue-card :is(.favorite, .edit-signal, .duplicate-signal) ha-icon {
       display: block;
       --mdc-icon-size: 24px;
       width: 24px;
@@ -1516,7 +1521,7 @@ export class TelepathPanel extends LitElement {
     header button,
     nav button,
     .send-card .send,
-    .catalogue-card :is(.favorite, .edit-signal) {
+    .catalogue-card :is(.favorite, .edit-signal, .duplicate-signal) {
       min-height: 44px;
     }
     .send-row {
@@ -2112,7 +2117,7 @@ export class TelepathPanel extends LitElement {
     const values = this.formValues(form);
     const maximum = String(values.get("intensity_max") ?? "");
     await this.editCatalogue({
-      ...(this.editing
+      ...(this.editing && !this.duplicating
         ? { signal_id: this.editing.id, version: this.editing.version }
         : {}),
       category_id: values.get("category_id") || null,
@@ -2523,7 +2528,7 @@ export class TelepathPanel extends LitElement {
       <form class="editor" @submit=${this.saveDefinition}>
         <div class="dialog-heading">
           <h2 id="signal-dialog-title">
-            ${signal ? this.t("Edit signal") : this.t("Create a pulse signal")}
+            ${signal && !this.duplicating ? this.t("Edit signal") : this.t("Create a pulse signal")}
           </h2>
           <button
             type="button"
@@ -2577,7 +2582,7 @@ export class TelepathPanel extends LitElement {
         </p>
         <p role="status">${this.t(this.editorMessage)}</p>
         <div class="dialog-actions">
-          ${signal
+          ${signal && !this.duplicating
             ? html`<button
                 class="archive-action"
                 type="button"
@@ -3098,12 +3103,27 @@ export class TelepathPanel extends LitElement {
                       title=${this.t("Edit")}
                       ?disabled=${this.saving || this.backupActive}
                       @click=${() => {
+                        this.duplicating = false;
                         this.editing = signal;
                         this.editorMessage = "";
                       }}
                     >
                       <ha-icon icon="mdi:pencil" aria-hidden="true"></ha-icon
                       ><span class="sr-only">${this.t("Edit")}</span>
+                    </button>
+                    <button
+                      class="duplicate-signal"
+                      aria-label=${this.t("Duplicate: {name}", { name: signal.label })}
+                      title=${this.t("Duplicate")}
+                      ?disabled=${this.saving || this.backupActive}
+                      @click=${() => {
+                        this.duplicating = true;
+                        this.editing = { ...signal };
+                        this.editorMessage = "";
+                      }}
+                    >
+                      <ha-icon icon="mdi:content-copy" aria-hidden="true"></ha-icon>
+                      <span class="sr-only">${this.t("Duplicate")}</span>
                     </button>
                     <p class="preview">${signal.message}</p>
                     ${signal.intensity_min != null &&
@@ -3586,6 +3606,7 @@ export class TelepathPanel extends LitElement {
                       class="primary"
                       ?disabled=${this.saving || this.backupActive}
                       @click=${() => {
+                        this.duplicating = false;
                         this.editing = null;
                         this.editorMessage = "";
                       }}
@@ -3619,7 +3640,21 @@ export class TelepathPanel extends LitElement {
                       (signal) =>
                         html`<article>
                           <h3>${signal.label}</h3>
-                          <p class="preview">${signal.message}</p>
+                          <button
+                      class="duplicate-signal"
+                      aria-label=${this.t("Duplicate: {name}", { name: signal.label })}
+                      title=${this.t("Duplicate")}
+                      ?disabled=${this.saving || this.backupActive}
+                      @click=${() => {
+                        this.duplicating = true;
+                        this.editing = { ...signal };
+                        this.editorMessage = "";
+                      }}
+                    >
+                      <ha-icon icon="mdi:content-copy" aria-hidden="true"></ha-icon>
+                      <span class="sr-only">${this.t("Duplicate")}</span>
+                    </button>
+                    <p class="preview">${signal.message}</p>
                           <small
                             >${signal.category_label ??
                             this.t("Uncategorized")}</small
