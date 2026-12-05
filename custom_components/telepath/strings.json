@@ -1,0 +1,37 @@
+{
+  "title": "Telepath",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Telepath",
+        "description": "Development foundation: communications and panel are not available yet. Routing changes apply to future notifications.",
+        "data": {
+          "first_user_id": "First participant",
+          "second_user_id": "Second participant",
+          "first_targets": "First participant devices",
+          "second_targets": "Second participant devices"
+        }
+      },
+      "reconfigure": {
+        "title": "Telepath",
+        "description": "Development foundation: communications and panel are not available yet. Routing changes apply to future notifications.",
+        "data": {
+          "first_user_id": "First participant",
+          "second_user_id": "Second participant",
+          "first_targets": "First participant devices",
+          "second_targets": "Second participant devices"
+        }
+      }
+    },
+    "error": {
+      "invalid_pair": "Select two distinct, active Home Assistant users.",
+      "invalid_targets": "Select at least one existing notification action (Companion or group)."
+    },
+    "abort": {
+      "single_instance_allowed": "Only one Telepath pair is supported.",
+      "already_configured": "Telepath is already configured.",
+      "backup_in_progress": "Wait until the backup finishes before changing configuration.",
+      "identity_change_not_supported": "Changing participants requires historical reassociation, which is not yet available."
+    }
+  }
+}

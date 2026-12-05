@@ -1,0 +1,37 @@
+{
+  "title": "Telepath",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Telepath",
+        "description": "Socle de développement : communications et panneau pas encore disponibles. Les changements de cibles concernent les futures notifications.",
+        "data": {
+          "first_user_id": "Premier participant",
+          "second_user_id": "Second participant",
+          "first_targets": "Appareils du premier participant",
+          "second_targets": "Appareils du second participant"
+        }
+      },
+      "reconfigure": {
+        "title": "Telepath",
+        "description": "Socle de développement : communications et panneau pas encore disponibles. Les changements de cibles concernent les futures notifications.",
+        "data": {
+          "first_user_id": "Premier participant",
+          "second_user_id": "Second participant",
+          "first_targets": "Appareils du premier participant",
+          "second_targets": "Appareils du second participant"
+        }
+      }
+    },
+    "error": {
+      "invalid_pair": "Sélectionnez deux comptes Home Assistant actifs et distincts.",
+      "invalid_targets": "Sélectionnez au moins une action de notification existante (Companion ou groupe)."
+    },
+    "abort": {
+      "single_instance_allowed": "Une seule paire Telepath est autorisée.",
+      "already_configured": "Telepath est déjà configuré.",
+      "backup_in_progress": "Attendez la fin de la sauvegarde avant de modifier la configuration.",
+      "identity_change_not_supported": "Le changement de participants nécessite une réassociation de l’historique, pas encore disponible."
+    }
+  }
+}

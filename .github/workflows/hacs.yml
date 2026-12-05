@@ -1,0 +1,22 @@
+name: HACS validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate custom integration repository
+        uses: hacs/action@main
+        with:
+          category: integration
+          comment: false
+          # Custom repository; registration in home-assistant/brands is separate.
+          ignore: brands

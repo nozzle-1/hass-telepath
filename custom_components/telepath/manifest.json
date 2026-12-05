@@ -1,0 +1,21 @@
+{
+  "domain": "telepath",
+  "name": "Telepath",
+  "codeowners": [
+    "@nozzle-1"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "websocket_api",
+    "http",
+    "frontend",
+    "panel_custom"
+  ],
+  "documentation": "https://github.com/nozzle-1/hass-telepath",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/nozzle-1/hass-telepath/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0-dev.1"
+}

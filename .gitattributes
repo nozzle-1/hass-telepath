@@ -1,0 +1,2 @@
+# Lit's generated bundle contains significant whitespace in template literals.
+custom_components/telepath/frontend/telepath-panel.js -whitespace
