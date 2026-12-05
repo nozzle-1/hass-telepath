@@ -12,7 +12,14 @@ import logging
 from uuid import uuid4
 
 from .auth import Authorization, Operation
-from .repository import CommandConflict, InvalidSignal, Repository, command_fingerprint, timestamp_ms, validate_intensity
+from .repository import (
+    CommandConflict,
+    InvalidSignal,
+    Repository,
+    command_fingerprint,
+    timestamp_ms,
+    validate_intensity,
+)
 from .storage import StorageUnavailable
 
 
@@ -32,9 +39,17 @@ class Pending:
 
 
 class Communication:
-    def __init__(self, repository: Repository, authorization: Authorization,
-                 targets: dict[str, tuple[str, ...]], notify,
-                 *, capacity=256, timeout=10, commit_wait=0.5):
+    def __init__(
+        self,
+        repository: Repository,
+        authorization: Authorization,
+        targets: dict[str, tuple[str, ...]],
+        notify,
+        *,
+        capacity=256,
+        timeout=10,
+        commit_wait=0.5,
+    ):
         self.repository = repository
         self.authorization = authorization
         self.targets = targets
@@ -74,14 +89,15 @@ class Communication:
                     return result
                 if _category:
                     result = await self.repository.edit_category(**definition)
-                    self.catalogue = result['catalogue']
-                    self.categories = result['categories']
+                    self.catalogue = result["catalogue"]
+                    self.categories = result["categories"]
                     return result
                 self.catalogue = await self.repository.edit_signal(**definition)
                 return self.catalogue
+
         if len(self._edits) >= self.capacity:
             raise StorageUnavailable("catalogue queue full")
-        task = asyncio.create_task(edit(), name='telepath-catalogue')
+        task = asyncio.create_task(edit(), name="telepath-catalogue")
         self._edits.add(task)
         task.add_done_callback(self._edits.discard)
         task.add_done_callback(self._observe)
@@ -93,42 +109,67 @@ class Communication:
                 if not self.accepting:
                     raise StorageUnavailable("communication stopped")
                 # Refuse while an admitted send could still repopulate history.
-                if any(item.task is not None and not item.task.done()
-                       for item in self.commands.values()):
+                if any(
+                    item.task is not None and not item.task.done()
+                    for item in self.commands.values()
+                ):
                     raise AdmissionFull("send in progress")
                 await self.repository.clear_history()
                 self.commands.clear()
+
         task = asyncio.create_task(clear(), name="telepath-clear-history")
         self._edits.add(task)
         task.add_done_callback(self._edits.discard)
         task.add_done_callback(self._observe)
         await asyncio.shield(task)
 
-    async def debug_notify(self, actor, *, recipient_id, signal_id, version, intensity=None):
+    async def debug_notify(
+        self, actor, *, recipient_id, signal_id, version, intensity=None
+    ):
         """Test configured notification routes without creating an emission."""
         actor = await self.authorization.require(actor.user_id, Operation.DEBUG_NOTIFY)
         if recipient_id not in (actor.participant_id, actor.recipient_id):
             from .auth import AccessDenied
+
             raise AccessDenied("access denied")
         if not self.accepting:
             raise StorageUnavailable("communication stopped")
-        signal = next((item for item in self.catalogue
-                       if item['id'] == signal_id and item['version'] == version
-                       and not item['archived'] and item['kind'] == 'pulse'), None)
+        signal = next(
+            (
+                item
+                for item in self.catalogue
+                if item["id"] == signal_id
+                and item["version"] == version
+                and not item["archived"]
+                and item["kind"] == "pulse"
+            ),
+            None,
+        )
         if signal is None:
             raise InvalidSignal("invalid signal")
-        validate_intensity(intensity, signal.get('intensity_min'), signal.get('intensity_max'))
+        validate_intensity(
+            intensity, signal.get("intensity_min"), signal.get("intensity_max")
+        )
         if self._admitting >= self.capacity:
             raise AdmissionFull("communication queue full")
         self._admitting += 1
         try:
-            signal = {**signal, 'label': f"TEST — {signal['label']}"}
+            signal = {**signal, "label": f"TEST — {signal['label']}"}
             targets = self.targets[recipient_id]
-            results = await asyncio.gather(*(self._notify(
-                target, signal, str(uuid4()), actor.user_id, intensity,
-                operation=Operation.DEBUG_NOTIFY,
-            ) for target in targets))
-            return {'notifications': dict(zip(targets, results))}
+            results = await asyncio.gather(
+                *(
+                    self._notify(
+                        target,
+                        signal,
+                        str(uuid4()),
+                        actor.user_id,
+                        intensity,
+                        operation=Operation.DEBUG_NOTIFY,
+                    )
+                    for target in targets
+                )
+            )
+            return {"notifications": dict(zip(targets, results))}
         finally:
             self._admitting -= 1
 
@@ -137,7 +178,13 @@ class Communication:
             raise AdmissionFull("communication queue full")
         self._admitting += 1
         try:
-            return await self._send(actor, command_id=command_id, signal_id=signal_id, version=version, intensity=intensity)
+            return await self._send(
+                actor,
+                command_id=command_id,
+                signal_id=signal_id,
+                version=version,
+                intensity=intensity,
+            )
         finally:
             self._admitting -= 1
 
@@ -160,27 +207,57 @@ class Communication:
                     return existing
                 if not self.accepting:
                     raise StorageUnavailable("communication stopped")
-                signal = next((item for item in self.catalogue
-                               if item['id'] == signal_id and item['version'] == version
-                               and item['kind'] == 'pulse' and not item['archived']), None)
+                signal = next(
+                    (
+                        item
+                        for item in self.catalogue
+                        if item["id"] == signal_id
+                        and item["version"] == version
+                        and item["kind"] == "pulse"
+                        and not item["archived"]
+                    ),
+                    None,
+                )
                 if signal is None:
                     raise InvalidSignal("invalid signal")
-                validate_intensity(intensity, signal.get('intensity_min'), signal.get('intensity_max'))
+                validate_intensity(
+                    intensity, signal.get("intensity_min"), signal.get("intensity_max")
+                )
                 while len(self.commands) >= self.capacity:
-                    finished = next((key for key, value in self.commands.items()
-                                     if value.task is not None and value.task.done()
-                                     and value.result['persistence'] == 'persisted'), None)
+                    finished = next(
+                        (
+                            key
+                            for key, value in self.commands.items()
+                            if value.task is not None
+                            and value.task.done()
+                            and value.result["persistence"] == "persisted"
+                        ),
+                        None,
+                    )
                     if finished is None:
                         raise AdmissionFull("communication queue full")
                     self.commands.pop(finished)
                 instance_id = str(uuid4())
-                pending = Pending(fingerprint, {
-                    'instance_id': instance_id, 'persistence': 'pending', 'notifications': {},
-                })
+                pending = Pending(
+                    fingerprint,
+                    {
+                        "instance_id": instance_id,
+                        "persistence": "pending",
+                        "notifications": {},
+                    },
+                )
                 self.commands[key] = pending
-                pending.task = asyncio.create_task(self._perform(
-                    pending, actor, command_id, dict(signal), timestamp_ms(), intensity),
-                    name='telepath-pulse')
+                pending.task = asyncio.create_task(
+                    self._perform(
+                        pending,
+                        actor,
+                        command_id,
+                        dict(signal),
+                        timestamp_ms(),
+                        intensity,
+                    ),
+                    name="telepath-pulse",
+                )
                 pending.task.add_done_callback(self._observe)
         # Disconnecting the client must not cancel an admitted command.
         await pending.notified.wait()
@@ -193,7 +270,10 @@ class Communication:
 
     @staticmethod
     def _snapshot(pending):
-        return {**pending.result, 'notifications': dict(pending.result['notifications'])}
+        return {
+            **pending.result,
+            "notifications": dict(pending.result["notifications"]),
+        }
 
     async def status(self, actor_id, command_id, signal_id, version, intensity=None):
         fingerprint = command_fingerprint(signal_id, version, intensity)
@@ -210,9 +290,13 @@ class Communication:
             try:
                 return await operation()
             except sqlite3.Error as error:
-                if (getattr(error, 'sqlite_errorcode', 0) & 255) not in (
-                    sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_FULL,
-                    sqlite3.SQLITE_IOERR, sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_READONLY,
+                if (getattr(error, "sqlite_errorcode", 0) & 255) not in (
+                    sqlite3.SQLITE_BUSY,
+                    sqlite3.SQLITE_LOCKED,
+                    sqlite3.SQLITE_FULL,
+                    sqlite3.SQLITE_IOERR,
+                    sqlite3.SQLITE_CANTOPEN,
+                    sqlite3.SQLITE_READONLY,
                 ):
                     raise
             except (StorageUnavailable, OSError):
@@ -226,69 +310,113 @@ class Communication:
 
     async def _perform(self, pending, actor, command_id, signal, created_at, intensity):
         targets = self.targets[actor.recipient_id]
-        instance_id = pending.result['instance_id']
-        persistence = asyncio.create_task(self._retry_write(lambda: self.repository.record(
-            actor_id=actor.user_id, recipient_id=actor.recipient_id,
-            command_id=command_id, fingerprint=pending.fingerprint,
-            instance_id=instance_id, signal=signal, targets=targets, created_at=created_at, intensity=intensity,
-        )))
+        instance_id = pending.result["instance_id"]
+        persistence = asyncio.create_task(
+            self._retry_write(
+                lambda: self.repository.record(
+                    actor_id=actor.user_id,
+                    recipient_id=actor.recipient_id,
+                    command_id=command_id,
+                    fingerprint=pending.fingerprint,
+                    instance_id=instance_id,
+                    signal=signal,
+                    targets=targets,
+                    created_at=created_at,
+                    intensity=intensity,
+                )
+            )
+        )
         try:
             try:
                 await asyncio.wait_for(asyncio.shield(persistence), self.commit_wait)
-                pending.result['persistence'] = 'persisted'
+                pending.result["persistence"] = "persisted"
             except TimeoutError:
                 pass
             # Revalidate accounts after any persistence wait. Never trust a
             # cached Actor as a continuing session capability.
             await self.authorization.require(actor.user_id, Operation.SEND)
-            results = await asyncio.gather(*(
-                self._notify(target, signal, instance_id, actor.user_id, intensity) for target in targets
-            ))
-            pending.result['notifications'] = dict(zip(targets, results))
+            results = await asyncio.gather(
+                *(
+                    self._notify(target, signal, instance_id, actor.user_id, intensity)
+                    for target in targets
+                )
+            )
+            pending.result["notifications"] = dict(zip(targets, results))
             pending.notified.set()
             await persistence
-            pending.result['persistence'] = 'persisted'
-            await self._retry_write(lambda: self.repository.record_attempts(
-                instance_id, pending.result['notifications']))
+            pending.result["persistence"] = "persisted"
+            await self._retry_write(
+                lambda: self.repository.record_attempts(
+                    instance_id, pending.result["notifications"]
+                )
+            )
         except asyncio.CancelledError:
             raise
         except Exception:
             # Generic error only; service exceptions can contain private payloads.
-            pending.result['error'] = 'send_failed'
+            pending.result["error"] = "send_failed"
         finally:
             if not persistence.done():
                 persistence.cancel()
             await asyncio.gather(persistence, return_exceptions=True)
             pending.notified.set()
 
-    async def _notify(self, target, signal, instance_id, user_id, intensity,
-                      *, operation=Operation.SEND):
+    async def _notify(
+        self,
+        target,
+        signal,
+        instance_id,
+        user_id,
+        intensity,
+        *,
+        operation=Operation.SEND,
+    ):
         async with self._fanout:
             try:
                 async with asyncio.timeout(self.timeout):
                     await self.authorization.require(user_id, operation)
-                    return await self.notify(target, {
-                        'title': f"Telepath — {signal['label']}",
-                        'message': signal['message'] + (f" Intensity: {intensity}/{signal['intensity_max']}." if intensity is not None else ''),
-                        'data': {'tag': instance_id, 'push': {'sound': 'none'}},
-                    }, user_id)
+                    return await self.notify(
+                        target,
+                        {
+                            "title": f"Telepath — {signal['label']}",
+                            "message": signal["message"]
+                            + (
+                                f" Intensity: {intensity}/{signal['intensity_max']}."
+                                if intensity is not None
+                                else ""
+                            ),
+                            "data": {
+                                "tag": instance_id,
+                                "notification_icon": signal["icon"],
+                                "push": {"sound": "none"},
+                            },
+                        },
+                        user_id,
+                    )
             except TimeoutError:
-                return 'timeout'
+                return "timeout"
             except Exception:
-                return 'failed'
+                return "failed"
 
     async def close(self):
         self.accepting = False
         if self._edits:
             await asyncio.gather(*self._edits, return_exceptions=True)
-        tasks = [pending.task for pending in self.commands.values()
-                 if pending.task is not None and not pending.task.done()]
+        tasks = [
+            pending.task
+            for pending in self.commands.values()
+            if pending.task is not None and not pending.task.done()
+        ]
         if tasks:
             _, unfinished = await asyncio.wait(tasks, timeout=self.timeout + 1)
             for task in unfinished:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
         self.unpersisted_at_stop = sum(
-            item.result['persistence'] != 'persisted' for item in self.commands.values())
+            item.result["persistence"] != "persisted" for item in self.commands.values()
+        )
         if self.unpersisted_at_stop:
-            _LOGGER.warning("Telepath stopped with %d commands not confirmed durable", self.unpersisted_at_stop)
+            _LOGGER.warning(
+                "Telepath stopped with %d commands not confirmed durable",
+                self.unpersisted_at_stop,
+            )
