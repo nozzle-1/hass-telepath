@@ -48,6 +48,48 @@ afterEach(() => {
 });
 
 describe("panel height", () => {
+  it("blocks outer WebView scrolling while allowing content and nested scrollers", async () => {
+    const panel = await mount();
+    const main = panel.shadowRoot!.querySelector("main")!;
+    main.style.overflowY = "scroll";
+    Object.defineProperties(main, {
+      clientHeight: { configurable: true, value: 400 },
+      scrollHeight: { configurable: true, value: 400 },
+    });
+    const wheel = (target: Element, deltaY: number) => {
+      const event = new WheelEvent("wheel", {
+        deltaY, bubbles: true, composed: true, cancelable: true,
+      });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(wheel(main, 80)).toBe(true);
+    expect(wheel(main, -80)).toBe(true);
+    expect(wheel(panel.shadowRoot!.querySelector("header")!, 80)).toBe(true);
+    Object.defineProperty(main, "scrollHeight", { value: 900 });
+    expect(wheel(main, 80)).toBe(false);
+    expect(wheel(main, -80)).toBe(true);
+    main.scrollTop = 500;
+    expect(wheel(main, 80)).toBe(true);
+    expect(wheel(main, -80)).toBe(false);
+    const nested = document.createElement("div");
+    nested.style.overflowY = "auto";
+    Object.defineProperties(nested, {
+      clientHeight: { value: 100 }, scrollHeight: { value: 300 },
+    });
+    main.append(nested);
+    expect(wheel(nested, 80)).toBe(false);
+    const touch = (type: string, y: number) => {
+      const event = new Event(type, { bubbles: true, composed: true, cancelable: true });
+      Object.defineProperty(event, "touches", { value: [{ clientX: 20, clientY: y }] });
+      main.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    touch("touchstart", 200);
+    expect(touch("touchmove", 100)).toBe(true);
+    expect(touch("touchmove", 200)).toBe(false);
+  });
+
   it("fills the visible space below its offset and follows viewport changes", async () => {
     let frame: FrameRequestCallback | undefined;
     const raf = vi

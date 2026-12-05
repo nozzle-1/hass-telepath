@@ -1,5 +1,5 @@
 import { t as Q, l as ot } from "./localize-DD53MLN-.js";
-const M = globalThis, H = M.ShadowRoot && (M.ShadyCSS === void 0 || M.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, B = /* @__PURE__ */ Symbol(), I = /* @__PURE__ */ new WeakMap();
+const M = globalThis, U = M.ShadowRoot && (M.ShadyCSS === void 0 || M.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, B = /* @__PURE__ */ Symbol(), I = /* @__PURE__ */ new WeakMap();
 let tt = class {
   constructor(t, e, i) {
     if (this._$cssResult$ = !0, i !== B) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -8,7 +8,7 @@ let tt = class {
   get styleSheet() {
     let t = this.o;
     const e = this.t;
-    if (H && t === void 0) {
+    if (U && t === void 0) {
       const i = e !== void 0 && e.length === 1;
       i && (t = I.get(e)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), i && I.set(e, t));
     }
@@ -26,17 +26,17 @@ const dt = (n) => new tt(typeof n == "string" ? n : n + "", void 0, B), et = (n,
   })(s) + n[a + 1], n[0]);
   return new tt(e, n, B);
 }, ht = (n, t) => {
-  if (H) n.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
+  if (U) n.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
     const i = document.createElement("style"), s = M.litNonce;
     s !== void 0 && i.setAttribute("nonce", s), i.textContent = e.cssText, n.appendChild(i);
   }
-}, F = H ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
+}, L = U ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const i of t.cssRules) e += i.cssText;
   return dt(e);
 })(n) : n;
-const { is: ct, defineProperty: lt, getOwnPropertyDescriptor: pt, getOwnPropertyNames: gt, getOwnPropertySymbols: ut, getPrototypeOf: mt } = Object, R = globalThis, L = R.trustedTypes, vt = L ? L.emptyScript : "", bt = R.reactiveElementPolyfillSupport, A = (n, t) => n, U = { toAttribute(n, t) {
+const { is: ct, defineProperty: lt, getOwnPropertyDescriptor: pt, getOwnPropertyNames: gt, getOwnPropertySymbols: ut, getPrototypeOf: mt } = Object, R = globalThis, F = R.trustedTypes, vt = F ? F.emptyScript : "", bt = R.reactiveElementPolyfillSupport, A = (n, t) => n, H = { toAttribute(n, t) {
   switch (t) {
     case Boolean:
       n = n ? vt : null;
@@ -64,7 +64,7 @@ const { is: ct, defineProperty: lt, getOwnPropertyDescriptor: pt, getOwnProperty
       }
   }
   return e;
-} }, it = (n, t) => !ct(n, t), V = { attribute: !0, type: String, converter: U, reflect: !1, useDefault: !1, hasChanged: it };
+} }, it = (n, t) => !ct(n, t), V = { attribute: !0, type: String, converter: H, reflect: !1, useDefault: !1, hasChanged: it };
 Symbol.metadata ??= /* @__PURE__ */ Symbol("metadata"), R.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let x = class extends HTMLElement {
   static addInitializer(t) {
@@ -120,8 +120,8 @@ let x = class extends HTMLElement {
     const e = [];
     if (Array.isArray(t)) {
       const i = new Set(t.flat(1 / 0).reverse());
-      for (const s of i) e.unshift(F(s));
-    } else t !== void 0 && e.push(F(t));
+      for (const s of i) e.unshift(L(s));
+    } else t !== void 0 && e.push(L(t));
     return e;
   }
   static _$Eu(t, e) {
@@ -163,14 +163,14 @@ let x = class extends HTMLElement {
   _$ET(t, e) {
     const i = this.constructor.elementProperties.get(t), s = this.constructor._$Eu(t, i);
     if (s !== void 0 && i.reflect === !0) {
-      const a = (i.converter?.toAttribute !== void 0 ? i.converter : U).toAttribute(e, i.type);
+      const a = (i.converter?.toAttribute !== void 0 ? i.converter : H).toAttribute(e, i.type);
       this._$Em = t, a == null ? this.removeAttribute(s) : this.setAttribute(s, a), this._$Em = null;
     }
   }
   _$AK(t, e) {
     const i = this.constructor, s = i._$Eh.get(t);
     if (s !== void 0 && this._$Em !== s) {
-      const a = i.getPropertyOptions(s), r = typeof a.converter == "function" ? { fromAttribute: a.converter } : a.converter?.fromAttribute !== void 0 ? a.converter : U;
+      const a = i.getPropertyOptions(s), r = typeof a.converter == "function" ? { fromAttribute: a.converter } : a.converter?.fromAttribute !== void 0 ? a.converter : H;
       this._$Em = s;
       const d = r.fromAttribute(e, a.type);
       this[s] = d ?? this._$Ej?.get(s) ?? d, this._$Em = null;
@@ -249,8 +249,8 @@ let x = class extends HTMLElement {
 };
 x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[A("elementProperties")] = /* @__PURE__ */ new Map(), x[A("finalized")] = /* @__PURE__ */ new Map(), bt?.({ ReactiveElement: x }), (R.reactiveElementVersions ??= []).push("2.1.2");
 const N = globalThis, W = (n) => n, P = N.trustedTypes, Y = P ? P.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, st = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, at = "?" + v, ft = `<${at}>`, y = document, z = () => y.createComment(""), S = (n) => n === null || typeof n != "object" && typeof n != "function", q = Array.isArray, yt = (n) => q(n) || typeof n?.[Symbol.iterator] == "function", O = `[ 	
-\f\r]`, k = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, K = /-->/g, Z = />/g, b = RegExp(`>|${O}(?:([^\\s"'>=/]+)(${O}*=${O}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), X = /'/g, J = /"/g, rt = /^(?:script|style|textarea|title)$/i, xt = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), h = xt(1), w = /* @__PURE__ */ Symbol.for("lit-noChange"), g = /* @__PURE__ */ Symbol.for("lit-nothing"), G = /* @__PURE__ */ new WeakMap(), f = y.createTreeWalker(y, 129);
+\f\r]`, k = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, X = /-->/g, K = />/g, b = RegExp(`>|${O}(?:([^\\s"'>=/]+)(${O}*=${O}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Z = /'/g, J = /"/g, rt = /^(?:script|style|textarea|title)$/i, xt = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), h = xt(1), w = /* @__PURE__ */ Symbol.for("lit-noChange"), g = /* @__PURE__ */ Symbol.for("lit-nothing"), G = /* @__PURE__ */ new WeakMap(), f = y.createTreeWalker(y, 129);
 function nt(n, t) {
   if (!q(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Y !== void 0 ? Y.createHTML(t) : t;
@@ -261,7 +261,7 @@ const $t = (n, t) => {
   for (let d = 0; d < e; d++) {
     const o = n[d];
     let c, p, l = -1, u = 0;
-    for (; u < o.length && (r.lastIndex = u, p = r.exec(o), p !== null); ) u = r.lastIndex, r === k ? p[1] === "!--" ? r = K : p[1] !== void 0 ? r = Z : p[2] !== void 0 ? (rt.test(p[2]) && (s = RegExp("</" + p[2], "g")), r = b) : p[3] !== void 0 && (r = b) : r === b ? p[0] === ">" ? (r = s ?? k, l = -1) : p[1] === void 0 ? l = -2 : (l = r.lastIndex - p[2].length, c = p[1], r = p[3] === void 0 ? b : p[3] === '"' ? J : X) : r === J || r === X ? r = b : r === K || r === Z ? r = k : (r = b, s = void 0);
+    for (; u < o.length && (r.lastIndex = u, p = r.exec(o), p !== null); ) u = r.lastIndex, r === k ? p[1] === "!--" ? r = X : p[1] !== void 0 ? r = K : p[2] !== void 0 ? (rt.test(p[2]) && (s = RegExp("</" + p[2], "g")), r = b) : p[3] !== void 0 && (r = b) : r === b ? p[0] === ">" ? (r = s ?? k, l = -1) : p[1] === void 0 ? l = -2 : (l = r.lastIndex - p[2].length, c = p[1], r = p[3] === void 0 ? b : p[3] === '"' ? J : Z) : r === J || r === Z ? r = b : r === X || r === K ? r = k : (r = b, s = void 0);
     const m = r === b && n[d + 1].startsWith("/>") ? " " : "";
     a += r === k ? o + ft : l >= 0 ? (i.push(c), o.slice(0, l) + st + o.slice(l) + v + m) : o + v + (l === -2 ? d : m);
   }
@@ -586,7 +586,15 @@ class Pt extends $ {
       favorites: [],
       send_category: "all",
       favorites_only: !1
-    }, this.preferencesBusy = !1, this.preferencesMessage = "", this.feedback = {}, this.authorized = !1, this.intensities = {}, this.backupActive = !1, this.updatePanelHeight = () => {
+    }, this.preferencesBusy = !1, this.preferencesMessage = "", this.feedback = {}, this.authorized = !1, this.intensities = {}, this.backupActive = !1, this.startPanelTouch = (t) => {
+      this.touchPosition = t.touches.length === 1 ? { x: t.touches[0].clientX, y: t.touches[0].clientY } : void 0;
+    }, this.movePanelTouch = (t) => {
+      if (t.touches.length !== 1 || !this.touchPosition) return;
+      const e = t.touches[0], i = this.touchPosition.y - e.clientY, s = this.touchPosition.x - e.clientX;
+      this.touchPosition = { x: e.clientX, y: e.clientY }, Math.abs(i) > Math.abs(s) && this.containPanelScroll(t, i);
+    }, this.wheelPanel = (t) => {
+      !t.ctrlKey && Math.abs(t.deltaY) > Math.abs(t.deltaX) && this.containPanelScroll(t, t.deltaY);
+    }, this.updatePanelHeight = () => {
       cancelAnimationFrame(this.heightFrame ?? 0), this.heightFrame = requestAnimationFrame(() => {
         const t = window.visualViewport, e = Math.max(0, this.getBoundingClientRect().top + window.scrollY), s = `${Math.max(0, (t?.height ?? window.innerHeight) - e)}px`;
         this.style.getPropertyValue("--telepath-panel-height") !== s && this.style.setProperty("--telepath-panel-height", s);
@@ -625,6 +633,17 @@ class Pt extends $ {
   }
   cancelPendingDrag() {
     this.pendingDrag && clearTimeout(this.pendingDrag.timer), this.pendingDrag = void 0;
+  }
+  containPanelScroll(t, e) {
+    if (!(!e || !t.cancelable)) {
+      for (const i of t.composedPath()) {
+        if (i === this) break;
+        if (!(i instanceof HTMLElement) || !/^(auto|scroll)$/.test(getComputedStyle(i).overflowY)) continue;
+        const s = i.scrollHeight - i.clientHeight;
+        if (s > 0 && (e < 0 ? i.scrollTop > 0 : i.scrollTop < s - 1)) return;
+      }
+      t.preventDefault();
+    }
   }
   static {
     this.styles = et`
@@ -1904,10 +1923,10 @@ class Pt extends $ {
     return Q(this.language, t, e);
   }
   connectedCallback() {
-    super.connectedCallback(), this.loadFormControls(), window.addEventListener("resize", this.updatePanelHeight), window.visualViewport?.addEventListener("resize", this.updatePanelHeight), typeof ResizeObserver < "u" && this.parentElement && (this.panelResizeObserver = new ResizeObserver(this.updatePanelHeight), this.panelResizeObserver.observe(this.parentElement)), this.updatePanelHeight(), this.hasUpdated && this.refresh();
+    super.connectedCallback(), this.addEventListener("touchstart", this.startPanelTouch, { passive: !0 }), this.addEventListener("touchmove", this.movePanelTouch, { passive: !1 }), this.addEventListener("wheel", this.wheelPanel, { passive: !1 }), this.loadFormControls(), window.addEventListener("resize", this.updatePanelHeight), window.visualViewport?.addEventListener("resize", this.updatePanelHeight), typeof ResizeObserver < "u" && this.parentElement && (this.panelResizeObserver = new ResizeObserver(this.updatePanelHeight), this.panelResizeObserver.observe(this.parentElement)), this.updatePanelHeight(), this.hasUpdated && this.refresh();
   }
   disconnectedCallback() {
-    super.disconnectedCallback(), window.removeEventListener("resize", this.updatePanelHeight), window.visualViewport?.removeEventListener(
+    super.disconnectedCallback(), this.removeEventListener("touchstart", this.startPanelTouch), this.removeEventListener("touchmove", this.movePanelTouch), this.removeEventListener("wheel", this.wheelPanel), this.touchPosition = void 0, window.removeEventListener("resize", this.updatePanelHeight), window.visualViewport?.removeEventListener(
       "resize",
       this.updatePanelHeight
     ), this.panelResizeObserver?.disconnect(), this.panelResizeObserver = void 0, cancelAnimationFrame(this.heightFrame ?? 0), this.activeTab = "send", this.categoriesOpen = !1, this.generation++, this.statistics = void 0, this.statisticsRequest++, this.statisticsMessage = "", this.statisticsBusy = !1, this.cancelPendingDrag(), this.drag = void 0, this.dropTarget = void 0, this.dropCategory = void 0, this.editing = void 0, this.categoryEditing = void 0, this.editorMessage = "", this.saving = !1, this.status = "", this.busy = !1, this.catalogue = [], this.categories = [], this.preferences = {

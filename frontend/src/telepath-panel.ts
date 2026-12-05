@@ -197,6 +197,40 @@ export class TelepathPanel extends LitElement {
   private panelResizeObserver?: ResizeObserver;
   private heightFrame?: number;
   private dialogTrigger?: HTMLElement;
+  private touchPosition?: { x: number; y: number };
+  private startPanelTouch = (event: TouchEvent) => {
+    this.touchPosition = event.touches.length === 1
+      ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+      : undefined;
+  };
+  private containPanelScroll(event: Event, deltaY: number) {
+    if (!deltaY || !event.cancelable) return;
+    // WKWebView can pan its outer document even with overscroll-behavior.
+    // Let any nested scroller consume the gesture before blocking the edge.
+    for (const element of event.composedPath()) {
+      if (element === this) break;
+      if (!(element instanceof HTMLElement)) continue;
+      if (!/^(auto|scroll)$/.test(getComputedStyle(element).overflowY)) continue;
+      const remaining = element.scrollHeight - element.clientHeight;
+      if (remaining > 0 && (deltaY < 0
+        ? element.scrollTop > 0
+        : element.scrollTop < remaining - 1)) return;
+    }
+    event.preventDefault();
+  }
+  private movePanelTouch = (event: TouchEvent) => {
+    if (event.touches.length !== 1 || !this.touchPosition) return;
+    const touch = event.touches[0];
+    const deltaY = this.touchPosition.y - touch.clientY;
+    const deltaX = this.touchPosition.x - touch.clientX;
+    this.touchPosition = { x: touch.clientX, y: touch.clientY };
+    if (Math.abs(deltaY) > Math.abs(deltaX))
+      this.containPanelScroll(event, deltaY);
+  };
+  private wheelPanel = (event: WheelEvent) => {
+    if (!event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX))
+      this.containPanelScroll(event, event.deltaY);
+  };
   private updatePanelHeight = () => {
     cancelAnimationFrame(this.heightFrame ?? 0);
     this.heightFrame = requestAnimationFrame(() => {
@@ -1488,6 +1522,9 @@ export class TelepathPanel extends LitElement {
   }
   connectedCallback() {
     super.connectedCallback();
+    this.addEventListener("touchstart", this.startPanelTouch, { passive: true });
+    this.addEventListener("touchmove", this.movePanelTouch, { passive: false });
+    this.addEventListener("wheel", this.wheelPanel, { passive: false });
     void this.loadFormControls();
     window.addEventListener("resize", this.updatePanelHeight);
     window.visualViewport?.addEventListener("resize", this.updatePanelHeight);
@@ -1500,6 +1537,10 @@ export class TelepathPanel extends LitElement {
   }
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.removeEventListener("touchstart", this.startPanelTouch);
+    this.removeEventListener("touchmove", this.movePanelTouch);
+    this.removeEventListener("wheel", this.wheelPanel);
+    this.touchPosition = undefined;
     window.removeEventListener("resize", this.updatePanelHeight);
     window.visualViewport?.removeEventListener(
       "resize",
