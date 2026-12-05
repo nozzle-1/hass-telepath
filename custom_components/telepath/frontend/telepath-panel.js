@@ -636,6 +636,7 @@ class Pt extends $ {
       min-width: 0;
       height: var(--telepath-panel-height, 100dvh);
       overflow: hidden;
+      overscroll-behavior: none;
       overflow-wrap: anywhere;
       color: var(--primary-text-color, #23343b);
       background: var(--primary-background-color, #f5f7f8);
@@ -681,8 +682,11 @@ class Pt extends $ {
       min-height: 0;
       min-width: 0;
       width: 100%;
-      overflow: auto;
-      overscroll-behavior-y: contain;
+      /* Keep a scroll container even on short tabs (Send / Advanced), so
+         touch scrolling cannot pan the surrounding Home Assistant page. */
+      overflow-x: hidden;
+      overflow-y: scroll;
+      overscroll-behavior-y: none;
       scroll-padding-block: 20px;
       padding: 12px max(16px, env(safe-area-inset-right, 0px)) 24px
         max(16px, env(safe-area-inset-left, 0px));
