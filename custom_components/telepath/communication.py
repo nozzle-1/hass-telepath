@@ -154,7 +154,7 @@ class Communication:
             raise AdmissionFull("communication queue full")
         self._admitting += 1
         try:
-            signal = {**signal, "label": f"TEST — {signal['label']}"}
+            signal = {**signal, "label": f"{signal['label']} - TEST"}
             targets = self.targets[recipient_id]
             results = await asyncio.gather(
                 *(
