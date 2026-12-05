@@ -16,6 +16,11 @@ class InvalidSignal(ValueError):
     """Unknown, archived, unsupported or superseded signal."""
 
 
+def validate_color(color):
+    if color is not None and (not isinstance(color, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", color)):
+        raise InvalidSignal("invalid color")
+
+
 class Repository:
     def __init__(self, storage: SQLiteWorker):
         self.storage = storage
@@ -82,19 +87,26 @@ class Repository:
             upgrade_categories(db)
         def migrate(db):
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version > 4:
+            if version > 5:
                 raise ValueError("unsupported Telepath database version")
+            if version == 5:
+                return
             if version == 4:
+                db.execute("ALTER TABLE categories ADD COLUMN color TEXT")
+                db.execute("ALTER TABLE signal_definitions ADD COLUMN color TEXT")
+                db.execute("PRAGMA user_version=5")
                 return
             migrate_base(db)
             db.execute("ALTER TABLE categories ADD COLUMN icon TEXT NOT NULL DEFAULT 'mdi:folder-outline'")
-            db.execute("PRAGMA user_version=4")
+            db.execute("ALTER TABLE categories ADD COLUMN color TEXT")
+            db.execute("ALTER TABLE signal_definitions ADD COLUMN color TEXT")
+            db.execute("PRAGMA user_version=5")
         await self.storage.run(migrate, write=True)
 
     @staticmethod
     def _catalogue(db):
-        return [dict(zip(('id', 'version', 'label', 'message', 'icon', 'kind', 'intensity_min', 'intensity_max', 'archived', 'category_id', 'category_label'), row))
-                for row in db.execute("""SELECT s.id,s.version,d.label,d.message,d.icon,d.kind,d.intensity_min,d.intensity_max,s.archived,d.category_id,d.category_label
+        return [dict(zip(('id', 'version', 'label', 'message', 'icon', 'kind', 'intensity_min', 'intensity_max', 'archived', 'category_id', 'category_label', 'color'), row))
+                for row in db.execute("""SELECT s.id,s.version,d.label,d.message,d.icon,d.kind,d.intensity_min,d.intensity_max,s.archived,d.category_id,d.category_label,d.color
                     FROM signals s JOIN signal_definitions d
                     ON d.signal_id=s.id AND d.version=s.version
                     ORDER BY s.position,s.id""")]
@@ -104,8 +116,9 @@ class Repository:
 
     async def edit_signal(self, *, signal_id=None, version=None, archived=False, restore=False, move=None, move_to=None, target_version=None,
                           label=None, message=None, icon=None,
-                          intensity_min=None, intensity_max=None, category_id=None):
+                          intensity_min=None, intensity_max=None, category_id=None, color=None):
         """Append immutable definitions; compare revisions inside the transaction."""
+        validate_color(color)
         if type(archived) is not bool or type(restore) is not bool or (archived and restore):
             raise InvalidSignal("invalid archive flag")
         if signal_id is not None and (type(version) is not int or version < 1):
@@ -165,20 +178,20 @@ class Repository:
                 reordered.insert(target, reordered.pop(index))
                 # Version every shifted signal atomically, preserving immutable definitions.
                 for item, original in zip(reordered[start:end + 1], rows[start:end + 1]):
-                    db.execute("INSERT INTO signal_definitions SELECT signal_id,?,label,message,icon,kind,intensity_min,intensity_max,category_id,category_label FROM signal_definitions WHERE signal_id=? AND version=?",
+                    db.execute("INSERT INTO signal_definitions SELECT signal_id,?,label,message,icon,kind,intensity_min,intensity_max,category_id,category_label,color FROM signal_definitions WHERE signal_id=? AND version=?",
                                (item[2] + 1, item[0], item[2]))
                     db.execute("UPDATE signals SET version=?,position=? WHERE id=?", (item[2] + 1, original[1], item[0]))
             elif restore:
                 revision = version + 1
-                db.execute("INSERT INTO signal_definitions SELECT signal_id,?,label,message,icon,kind,intensity_min,intensity_max,category_id,category_label FROM signal_definitions WHERE signal_id=? AND version=?",
+                db.execute("INSERT INTO signal_definitions SELECT signal_id,?,label,message,icon,kind,intensity_min,intensity_max,category_id,category_label,color FROM signal_definitions WHERE signal_id=? AND version=?",
                            (revision, identity, version))
                 db.execute("UPDATE signals SET archived=0,version=? WHERE id=?", (revision, identity))
             elif archived:
                 db.execute("UPDATE signals SET archived=1 WHERE id=?", (identity,))
             else:
                 revision = version + 1 if signal_id is not None else 1
-                db.execute("INSERT INTO signal_definitions VALUES (?,?,?,?,?,'pulse',?,?,?,?)",
-                           (identity, revision, label.strip(), message.strip(), icon, intensity_min, intensity_max, category_id, category_label))
+                db.execute("INSERT INTO signal_definitions VALUES (?,?,?,?,?,'pulse',?,?,?,?,?)",
+                           (identity, revision, label.strip(), message.strip(), icon, intensity_min, intensity_max, category_id, category_label, color))
                 if signal_id is None:
                     db.execute("INSERT INTO signals VALUES (?,?,(SELECT COALESCE(MAX(position),-1)+1 FROM signals),0)", (identity, revision))
                 else:
@@ -191,8 +204,8 @@ class Repository:
 
     @staticmethod
     def _categories(db):
-        return [dict(zip(('id', 'version', 'label', 'archived', 'icon'), row))
-                for row in db.execute("SELECT id,version,label,archived,icon FROM categories ORDER BY label,id")]
+        return [dict(zip(('id', 'version', 'label', 'archived', 'icon', 'color'), row))
+                for row in db.execute("SELECT id,version,label,archived,icon,color FROM categories ORDER BY label,id")]
 
     async def delete_definition(self, *, kind, definition_id, version):
         """Remove a catalogue entry while retaining immutable exchange snapshots."""
@@ -208,7 +221,7 @@ class Repository:
             if kind == "category":
                 linked = db.execute("SELECT s.id,s.version FROM signals s JOIN signal_definitions d ON d.signal_id=s.id AND d.version=s.version WHERE d.category_id=?", (definition_id,)).fetchall()
                 for signal_id, revision in linked:
-                    db.execute("INSERT INTO signal_definitions SELECT signal_id,?,label,message,icon,kind,intensity_min,intensity_max,NULL,NULL FROM signal_definitions WHERE signal_id=? AND version=?", (revision + 1, signal_id, revision))
+                    db.execute("INSERT INTO signal_definitions SELECT signal_id,?,label,message,icon,kind,intensity_min,intensity_max,NULL,NULL,color FROM signal_definitions WHERE signal_id=? AND version=?", (revision + 1, signal_id, revision))
                     db.execute("UPDATE signals SET version=? WHERE id=?", (revision + 1, signal_id))
                 # Historical category labels remain available for statistics.
                 db.execute("UPDATE signal_definitions SET category_id=NULL WHERE category_id=?", (definition_id,))
@@ -216,7 +229,8 @@ class Repository:
             return dict(categories=self._categories(db), catalogue=self._catalogue(db))
         return await self.storage.run(write, write=True)
 
-    async def edit_category(self, *, category_id=None, version=None, label, archived=False, icon=None):
+    async def edit_category(self, *, category_id=None, version=None, label, archived=False, icon=None, color=None):
+        validate_color(color)
         if (not isinstance(label, str) or not label.strip() or len(label) > 80
                 or type(archived) is not bool
                 or (category_id is not None and (type(version) is not int or version < 1))
@@ -227,20 +241,20 @@ class Repository:
         def write(db):
             identity = category_id or str(uuid4())
             if category_id is None:
-                db.execute("INSERT INTO categories (id,version,label,archived,icon) VALUES (?,1,?,0,?)", (identity, label.strip(), icon or "mdi:folder-outline"))
+                db.execute("INSERT INTO categories (id,version,label,archived,icon,color) VALUES (?,1,?,0,?,?)", (identity, label.strip(), icon or "mdi:folder-outline", color))
             else:
                 row = db.execute("SELECT version,label FROM categories WHERE id=?", (identity,)).fetchone()
                 if row is None:
                     raise InvalidSignal("invalid category")
                 if row[0] != version:
                     raise CommandConflict("category conflict")
-                db.execute("UPDATE categories SET version=version+1,label=?,archived=?,icon=COALESCE(?,icon) WHERE id=?",
-                           (label.strip(), archived, icon, identity))
+                db.execute("UPDATE categories SET version=version+1,label=?,archived=?,icon=COALESCE(?,icon),color=? WHERE id=?",
+                           (label.strip(), archived, icon, color, identity))
                 # Rename current definitions only. Historical emissions keep their snapshot.
                 if row[1] != label.strip():
                     linked = db.execute("SELECT s.id,s.version FROM signals s JOIN signal_definitions d ON d.signal_id=s.id AND d.version=s.version WHERE d.category_id=?", (identity,)).fetchall()
                     for signal_id, revision in linked:
-                        db.execute("INSERT INTO signal_definitions SELECT signal_id,?,label,message,icon,kind,intensity_min,intensity_max,category_id,? FROM signal_definitions WHERE signal_id=? AND version=?",
+                        db.execute("INSERT INTO signal_definitions SELECT signal_id,?,label,message,icon,kind,intensity_min,intensity_max,category_id,?,color FROM signal_definitions WHERE signal_id=? AND version=?",
                                    (revision + 1, label.strip(), signal_id, revision))
                         db.execute("UPDATE signals SET version=? WHERE id=?", (revision + 1, signal_id))
             return dict(categories=self._categories(db), catalogue=self._catalogue(db))

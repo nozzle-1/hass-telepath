@@ -73,6 +73,8 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
         result = await self.repository.edit_category(label='Émotions', icon='mdi:heart')
         category = result['categories'][0]
         def downgrade(db):
+            db.execute('ALTER TABLE signal_definitions DROP COLUMN color')
+            db.execute('ALTER TABLE categories DROP COLUMN color')
             db.execute('ALTER TABLE categories DROP COLUMN icon')
             db.execute('PRAGMA user_version=3')
         await self.worker.run(downgrade, write=True)
@@ -94,6 +96,7 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
     async def test_schema_two_migration_keeps_events_uncategorized(self):
         await self.emit(110)
         def downgrade(db):
+            db.execute('ALTER TABLE signal_definitions DROP COLUMN color')
             db.execute('ALTER TABLE signal_definitions DROP COLUMN category_id')
             db.execute('ALTER TABLE signal_definitions DROP COLUMN category_label')
             db.execute('DROP TABLE categories')

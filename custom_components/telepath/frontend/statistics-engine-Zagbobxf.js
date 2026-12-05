@@ -1,4 +1,4 @@
-import { t as $u } from "./localize-i54ca2kH.js";
+import { t as $u } from "./localize-62s87Pb1.js";
 const tx = {
   time: {
     month: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],

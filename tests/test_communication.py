@@ -366,12 +366,35 @@ class CommunicationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.count('pulse_commands'), 0)
         self.assertEqual(await self.count('events'), 0)
 
+    async def test_colors_survive_definition_changes_and_can_be_cleared(self):
+        result = await self.repository.edit_category(label='Care', color='#123abc')
+        category = result['categories'][0]
+        catalogue = await self.repository.edit_signal(label='Hello', message='Hi',
+            icon='mdi:heart', category_id=category['id'], color='#abcdef')
+        signal = catalogue[-1]
+        result = await self.repository.edit_category(category_id=category['id'],
+            version=category['version'], label='Renamed', color='#654321')
+        signal = next(s for s in result['catalogue'] if s['id'] == signal['id'])
+        self.assertEqual(signal['color'], '#abcdef')
+        await self.repository.edit_signal(signal_id=signal['id'], version=signal['version'], archived=True)
+        catalogue = await self.repository.edit_signal(signal_id=signal['id'], version=signal['version'], restore=True)
+        signal = next(s for s in catalogue if s['id'] == signal['id'])
+        self.assertEqual(signal['color'], '#abcdef')
+        catalogue = await self.repository.edit_signal(signal_id=signal['id'], version=signal['version'],
+            label='Hello', message='Hi', icon='mdi:heart', category_id=category['id'], color=None)
+        self.assertIsNone(next(s for s in catalogue if s['id'] == signal['id'])['color'])
+        for color in ('red', '#fff', '#123456;display:none', 42):
+            with self.assertRaises(InvalidSignal):
+                await self.repository.edit_category(label='Invalid', color=color)
+        await self.repository.initialize()
+        self.assertEqual((await self.repository.categories())[0]['color'], '#654321')
+
     async def test_future_schema_refused_without_seeding(self):
-        await self.worker.run(lambda db: db.execute('PRAGMA user_version=5').rowcount, write=True)
+        await self.worker.run(lambda db: db.execute('PRAGMA user_version=6').rowcount, write=True)
         with self.assertRaisesRegex(ValueError, 'unsupported'):
             await self.repository.initialize()
         self.assertEqual(await self.count('signals'), 6)
-        self.assertEqual(await self.worker.run(lambda db: db.execute('PRAGMA user_version').fetchone()[0]), 5)
+        self.assertEqual(await self.worker.run(lambda db: db.execute('PRAGMA user_version').fetchone()[0]), 6)
 
     async def test_close_drains_already_admitted_command_before_storage_closes(self):
         original = self.repository.record
@@ -452,6 +475,7 @@ class CommunicationTests(unittest.IsolatedAsyncioTestCase):
         await self.drain()
         # Reconstruct the prior schema with an actual recorded emission.
         def downgrade(db):
+            db.execute('ALTER TABLE signal_definitions DROP COLUMN color')
             db.execute('ALTER TABLE signal_definitions DROP COLUMN category_id')
             db.execute('ALTER TABLE signal_definitions DROP COLUMN category_label')
             db.execute('DROP TABLE categories')

@@ -175,5 +175,13 @@
   "Item deleted.": "Item deleted.",
   "Deletion not confirmed. Please refresh and try again.": "Deletion not confirmed. Please refresh and try again.",
   "Duplicate": "Duplicate",
-  "Duplicate: {name}": "Duplicate: {name}"
+  "Duplicate: {name}": "Duplicate: {name}",
+  "Icon color": "Icon color",
+  "Custom color": "Custom color",
+  "Automatic": "Automatic",
+  "Leave empty to use the category color.": "Leave empty to use the category color.",
+  "Leave empty to use the theme color.": "Leave empty to use the theme color.",
+  "Use category color": "Use category color",
+  "Use default color": "Use default color",
+  "Clear color": "Clear color"
 }

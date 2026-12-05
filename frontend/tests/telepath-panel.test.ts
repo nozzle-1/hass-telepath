@@ -1508,3 +1508,16 @@ describe("catalogue deletion", () => {
     expect(panel.shadowRoot!.querySelector("dialog .catalogue-delete")).toBeNull();
   });
 });
+
+
+describe("icon colors", () => {
+  it("uses the signal override, then the category, then the HA text color", () => {
+    const panel = new TelepathPanel() as any;
+    panel.categories = [{ id: "care", color: "#123456" }];
+    const signal = { category_id: "care", color: "#abcdef" };
+    expect(panel.signalColor(signal)).toBe("#abcdef");
+    expect(panel.signalColor({ ...signal, color: null })).toBe("#123456");
+    panel.categories[0].color = null;
+    expect(panel.signalColor({ ...signal, color: null })).toBe("var(--secondary-text-color, #727272)");
+  });
+});

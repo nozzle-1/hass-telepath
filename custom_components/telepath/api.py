@@ -232,6 +232,7 @@ async def websocket_command_status(hass, connection, msg):
                 vol.Optional("target_version"): _positive_version,
                 vol.Optional("label"): vol.All(str, vol.Length(min=1, max=80)),
                 vol.Optional("message"): vol.All(str, vol.Length(min=1, max=500)),
+                vol.Optional("color"): vol.Any(None, vol.All(str, vol.Match(r"^#[0-9a-fA-F]{6}$"))),
                 vol.Optional("icon"): vol.All(str, vol.Length(min=1, max=80)),
                 vol.Optional("intensity_min"): vol.Any(None, _intensity),
                 vol.Optional("intensity_max"): vol.Any(None, _intensity),
@@ -296,6 +297,7 @@ async def _edit_catalogue(hass, connection, msg):
                 vol.Optional("category_id"): vol.All(str, vol.Length(min=1, max=64)),
                 vol.Optional("version"): _positive_version,
                 vol.Required("label"): vol.All(str, vol.Length(min=1, max=80)),
+                vol.Optional("color"): vol.Any(None, vol.All(str, vol.Match(r"^#[0-9a-fA-F]{6}$"))),
                 vol.Optional("icon"): vol.All(
                     str, vol.Length(min=5, max=80), vol.Match(r"^mdi:[a-z0-9-]+$")
                 ),

@@ -175,5 +175,13 @@
   "Item deleted.": "Élément supprimé.",
   "Deletion not confirmed. Please refresh and try again.": "Suppression non confirmée. Actualisez puis réessayez.",
   "Duplicate": "Dupliquer",
-  "Duplicate: {name}": "Dupliquer : {name}"
+  "Duplicate: {name}": "Dupliquer : {name}",
+  "Icon color": "Couleur de l’icône",
+  "Custom color": "Couleur personnalisée",
+  "Automatic": "Automatique",
+  "Leave empty to use the category color.": "Laissez vide pour utiliser la couleur de la catégorie.",
+  "Leave empty to use the theme color.": "Laissez vide pour utiliser la couleur du thème.",
+  "Use category color": "Utiliser la couleur de la catégorie",
+  "Use default color": "Utiliser la couleur par défaut",
+  "Clear color": "Effacer la couleur"
 }

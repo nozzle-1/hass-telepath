@@ -12,6 +12,7 @@ interface HomeAssistant {
   callWS<T>(message: { type: string; [key: string]: unknown }): Promise<T>;
 }
 interface Category {
+  color?: string | null;
   icon?: string;
   id: string;
   version: number;
@@ -19,6 +20,7 @@ interface Category {
   archived: number;
 }
 interface Signal {
+  color?: string | null;
   category_id?: string | null;
   category_label?: string | null;
   id: string;
@@ -605,8 +607,8 @@ export class TelepathPanel extends LitElement {
     .send ha-icon,
     .signal-heading ha-icon {
       flex-shrink: 0;
-      color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 10%, transparent);
+      color: var(--secondary-text-color, #727272);
+      background: color-mix(in srgb, currentColor 25%, #000);
       --mdc-icon-size: 20px;
       width: 20px;
       height: 20px;
@@ -985,8 +987,8 @@ export class TelepathPanel extends LitElement {
     }
     .send-row > ha-icon {
       flex-shrink: 0;
-      color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 10%, transparent);
+      color: var(--secondary-text-color, #727272);
+      background: color-mix(in srgb, currentColor 25%, #000);
       --mdc-icon-size: 20px;
       padding: 6px;
       border-radius: 10px;
@@ -1531,6 +1533,39 @@ export class TelepathPanel extends LitElement {
       main {
         padding-inline: var(--ha-space-8, 32px);
       }
+    }
+    .color-field {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+    .color-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .color-controls input[type="color"] {
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .color-controls input[name="color"] {
+      flex: 1;
+      min-width: 0;
+      width: 0;
+    }
+    .color-controls .clear-color {
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+    }
+    .color-field small {
+      color: var(--secondary-text-color);
     }
     .editor > ha-input,
     .editor > ha-textarea,
@@ -2117,6 +2152,31 @@ export class TelepathPanel extends LitElement {
       }}
     ></ha-select>`;
   }
+  private signalColor(signal: Signal) {
+    return signal.color || this.categories.find((c) => c.id === signal.category_id)?.color || "var(--secondary-text-color, #727272)";
+  }
+  private renderColorPicker(color?: string | null, signal = false) {
+    return html`<div class="color-field">
+      <span>${this.t("Icon color")}</span>
+      <div class="color-controls">
+      <input type="color" aria-label=${this.t("Icon color")} .value=${color || "#727272"}
+        @input=${(event: Event) => {
+          const input = event.target as HTMLInputElement;
+          const field = input.closest(".color-field")!.querySelector<HTMLInputElement>('input[name="color"]')!;
+          field.value = input.value;
+        }}>
+      <input type="text" name="color" aria-label=${this.t("Custom color")}
+        pattern="#[0-9a-fA-F]{6}" placeholder=${this.t("Automatic")}
+        .value=${color ?? ""}>
+      <button type="button" class="clear-color" aria-label=${this.t("Clear color")} title=${this.t("Clear color")} @click=${(event: Event) => {
+        const field = (event.currentTarget as HTMLElement).closest(".color-field")!;
+        field.querySelector<HTMLInputElement>('input[name="color"]')!.value = "";
+        field.querySelector<HTMLInputElement>('input[type="color"]')!.value = "#727272";
+      }}>✕</button>
+      </div>
+      <small>${this.t(signal ? "Leave empty to use the category color." : "Leave empty to use the theme color.")}</small>
+    </div>`;
+  }
   private formValues(form: HTMLFormElement) {
     // HA controls live in shadow DOM and are not all form-associated.
     const values = new FormData(form);
@@ -2172,6 +2232,7 @@ export class TelepathPanel extends LitElement {
       label: values.get("label"),
       message: values.get("message"),
       icon: values.get("icon"),
+      ...(values.get("color") || this.editing?.color ? { color: values.get("color") || null } : {}),
       intensity_min: maximum ? 1 : null,
       intensity_max: maximum ? Number(maximum) : null,
     });
@@ -2272,6 +2333,7 @@ export class TelepathPanel extends LitElement {
         label: source.label,
         message: source.message,
         icon: source.icon,
+        ...(source.color ? { color: source.color } : {}),
         intensity_min: source.intensity_min ?? null,
         intensity_max: source.intensity_max ?? null,
         category_id: category || null,
@@ -2357,6 +2419,8 @@ export class TelepathPanel extends LitElement {
         type: "telepath/category/edit",
         label: this.formValues(form).get("label"),
         icon: this.formValues(form).get("icon"),
+        ...(this.formValues(form).get("color") || category?.color
+          ? { color: this.formValues(form).get("color") || null } : {}),
         ...(category
           ? {
               category_id: category.id,
@@ -2439,6 +2503,7 @@ export class TelepathPanel extends LitElement {
             (category) =>
               html`<div class="category-row">
                 <ha-icon
+                  style=${`color: ${category.color || "var(--secondary-text-color, #727272)"}`}
                   .icon=${category.icon ?? "mdi:folder-outline"}
                   aria-hidden="true"
                 ></ha-icon>
@@ -2508,6 +2573,7 @@ export class TelepathPanel extends LitElement {
           .value=${category?.label ?? ""}
         ></ha-input>
         ${this.renderIconPicker(category?.icon ?? "mdi:folder-outline")}
+        ${this.renderColorPicker(category?.color)}
         <p class="preview">
           ${this.t("Archiving preserves associated signals and their history.")}
         </p>
@@ -2610,6 +2676,7 @@ export class TelepathPanel extends LitElement {
         ></ha-input>
         ${this.renderDescription(signal)}
         ${this.renderIconPicker(signal?.icon ?? "mdi:signal-variant")}
+        ${this.renderColorPicker(signal?.color, true)}
         ${this.renderSelect(
           "category_id",
           this.t("Category"),
@@ -3129,7 +3196,7 @@ export class TelepathPanel extends LitElement {
               ${manage
                 ? html`<div class="catalogue-card-header">
                     <div class="signal-heading">
-                      <ha-icon .icon=${signal.icon}></ha-icon>
+                      <ha-icon style=${`color: ${this.signalColor(signal)}`} .icon=${signal.icon}></ha-icon>
                       <h3 class="signal-title">${signal.label}</h3>
                     </div>
                     <button
@@ -3204,7 +3271,7 @@ export class TelepathPanel extends LitElement {
                       : ""}
                   </div>`
                 : html`<div class="send-row">
-                    <ha-icon .icon=${signal.icon} aria-hidden="true"></ha-icon
+                    <ha-icon style=${`color: ${this.signalColor(signal)}`} .icon=${signal.icon} aria-hidden="true"></ha-icon
                     ><span class="send-label">${signal.label}</span
                     ><button
                       class="send send-action"
@@ -3353,6 +3420,7 @@ export class TelepathPanel extends LitElement {
       >
         <h3 id=${`${manage ? "catalogue" : "send"}-category-${index}`}>
           <ha-icon
+            style=${`color: ${category?.color || "var(--secondary-text-color, #727272)"}`}
             .icon=${category?.icon ?? "mdi:folder-outline"}
             aria-hidden="true"
           ></ha-icon
@@ -3791,7 +3859,7 @@ export class TelepathPanel extends LitElement {
                             <article class="catalogue-card deletion-card">
                               <div class="catalogue-card-header">
                                 <div class="signal-heading">
-                                  <ha-icon .icon=${item.icon ?? "mdi:folder-outline"} aria-hidden="true"></ha-icon>
+                                  <ha-icon style=${`color: ${item.color || "var(--secondary-text-color, #727272)"}`} .icon=${item.icon ?? "mdi:folder-outline"} aria-hidden="true"></ha-icon>
                                   <h3 class="signal-title">${item.label}</h3>
                                 </div>
                                 <button class="archive-action delete-definition"
