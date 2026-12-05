@@ -194,6 +194,28 @@ class Repository:
         return [dict(zip(('id', 'version', 'label', 'archived', 'icon'), row))
                 for row in db.execute("SELECT id,version,label,archived,icon FROM categories ORDER BY label,id")]
 
+    async def delete_definition(self, *, kind, definition_id, version):
+        """Remove a catalogue entry while retaining immutable exchange snapshots."""
+        if kind not in ("signal", "category") or type(version) is not int or version < 1:
+            raise InvalidSignal("invalid definition")
+        def write(db):
+            table = "signals" if kind == "signal" else "categories"
+            row = db.execute(f"SELECT version FROM {table} WHERE id=?", (definition_id,)).fetchone()
+            if row is None:
+                raise InvalidSignal("unknown definition")
+            if row[0] != version:
+                raise CommandConflict("definition conflict")
+            if kind == "category":
+                linked = db.execute("SELECT s.id,s.version FROM signals s JOIN signal_definitions d ON d.signal_id=s.id AND d.version=s.version WHERE d.category_id=?", (definition_id,)).fetchall()
+                for signal_id, revision in linked:
+                    db.execute("INSERT INTO signal_definitions SELECT signal_id,?,label,message,icon,kind,intensity_min,intensity_max,NULL,NULL FROM signal_definitions WHERE signal_id=? AND version=?", (revision + 1, signal_id, revision))
+                    db.execute("UPDATE signals SET version=? WHERE id=?", (revision + 1, signal_id))
+                # Historical category labels remain available for statistics.
+                db.execute("UPDATE signal_definitions SET category_id=NULL WHERE category_id=?", (definition_id,))
+            db.execute(f"DELETE FROM {table} WHERE id=?", (definition_id,))
+            return dict(categories=self._categories(db), catalogue=self._catalogue(db))
+        return await self.storage.run(write, write=True)
+
     async def edit_category(self, *, category_id=None, version=None, label, archived=False, icon=None):
         if (not isinstance(label, str) or not label.strip() or len(label) > 80
                 or type(archived) is not bool

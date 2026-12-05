@@ -1146,6 +1146,25 @@ export class TelepathPanel extends LitElement {
       padding: 16px;
       border-radius: var(--ha-card-border-radius, 12px);
     }
+    .deletion-tiles {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+      align-items: stretch;
+    }
+    .deletion-card .catalogue-card-header {
+      grid-template-columns: 40px minmax(0, 1fr) auto;
+    }
+    .deletion-card .delete-definition {
+      grid-column: 3;
+      grid-row: 1;
+      margin: 0;
+      padding: 8px 12px;
+      min-height: 44px;
+      color: var(--error-color, #db4437);
+      border-color: var(--divider-color);
+    }
+    .delete-definition ha-icon {
+      --mdc-icon-size: 20px;
+    }
     .archive-action {
       margin-inline-end: auto;
       color: var(--error-color);
@@ -3299,6 +3318,30 @@ export class TelepathPanel extends LitElement {
     }
   }
 
+  private async deleteDefinition(kind: "signal" | "category", item: Signal | Category) {
+    const hass = this.hass;
+    if (!hass?.user.is_admin || !hass.connected || this.historyBusy || this.backupActive ||
+      !window.confirm(`${this.t("Permanently delete this item? History is preserved. Category signals become uncategorized.")}\n${item.label}`)) return;
+    const generation = this.generation;
+    this.historyBusy = true;
+    this.historyMessage = "";
+    try {
+      const result = await hass.callWS<{ catalogue: Signal[]; categories: Category[] }>({
+        type: "telepath/definition/delete", kind, definition_id: item.id,
+        version: item.version, confirmed: true,
+      });
+      if (generation !== this.generation) return;
+      this.catalogue = result.catalogue;
+      this.categories = result.categories;
+      this.historyMessage = this.t("Item deleted.");
+    } catch {
+      if (generation === this.generation)
+        this.historyMessage = this.t("Deletion not confirmed. Please refresh and try again.");
+    } finally {
+      if (generation === this.generation) this.historyBusy = false;
+    }
+  }
+
   private async clearHistory() {
     const hass = this.hass;
     if (
@@ -3621,6 +3664,31 @@ export class TelepathPanel extends LitElement {
                 ${this.renderDebug()}
                 ${this.hass?.user.is_admin
                   ? html`<section>
+                      <h3>${this.t("Delete a signal or category")}</h3>
+                      <p>${this.t("History is preserved. Deleting a category leaves its signals uncategorized.")}</p>
+                      ${(["signal", "category"] as const).map((kind) => html`
+                        <h4>${this.t(kind === "signal" ? "Signal" : "Category")}</h4>
+                        <div class="signals deletion-tiles">
+                          ${(kind === "signal" ? this.catalogue : this.categories).map((item) => html`
+                            <article class="catalogue-card deletion-card">
+                              <div class="catalogue-card-header">
+                                <div class="signal-heading">
+                                  <ha-icon .icon=${item.icon ?? "mdi:folder-outline"} aria-hidden="true"></ha-icon>
+                                  <h3 class="signal-title">${item.label}</h3>
+                                </div>
+                                <button class="archive-action delete-definition"
+                                  aria-label=${`${this.t("Delete")} : ${item.label}`}
+                                  ?disabled=${this.historyBusy || this.saving || this.backupActive || !this.hass?.connected}
+                                  @click=${() => this.deleteDefinition(kind, item)}>
+                                  <ha-icon icon="mdi:trash-can-outline" aria-hidden="true"></ha-icon>
+                                  <span>${this.t("Delete")}</span>
+                                </button>
+                                ${"message" in item ? html`<p class="preview">${item.message}</p>` : ""}
+                                ${item.archived ? html`<small class="catalogue-intensity">${this.t("Archived")}</small>` : ""}
+                              </div>
+                            </article>`)}
+                        </div>
+                      `)}
                       <h3>${this.t("History")}</h3>
                       <p>
                         ${this.t(

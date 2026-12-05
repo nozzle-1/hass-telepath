@@ -167,5 +167,11 @@
   "Permanently deletes exchange history for both participants. Signals, categories and preferences are preserved.": "Permanently deletes exchange history for both participants. Signals, categories and preferences are preserved.",
   "History deleted.": "History deleted.",
   "A send is in progress. Try again once it has finished.": "A send is in progress. Try again once it has finished.",
-  "Deletion not confirmed. Please try again.": "Deletion not confirmed. Please try again."
+  "Deletion not confirmed. Please try again.": "Deletion not confirmed. Please try again.",
+  "Delete": "Delete",
+  "Delete a signal or category": "Delete a signal or category",
+  "History is preserved. Deleting a category leaves its signals uncategorized.": "History is preserved. Deleting a category leaves its signals uncategorized.",
+  "Permanently delete this item? History is preserved. Category signals become uncategorized.": "Permanently delete this item? History is preserved. Category signals become uncategorized.",
+  "Item deleted.": "Item deleted.",
+  "Deletion not confirmed. Please refresh and try again.": "Deletion not confirmed. Please refresh and try again."
 }

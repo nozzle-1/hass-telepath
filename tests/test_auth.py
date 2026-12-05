@@ -111,3 +111,13 @@ class AuthorizationTests(unittest.IsolatedAsyncioTestCase):
         self.users["b"] = FakeUser("replacement")
         with self.assertRaises(AccessDenied):
             await self.auth.require("a", Operation.READ)
+
+    async def test_delete_definition_requires_confirmed_admin(self):
+        for user in ('a', 'b', 'third'):
+            with self.assertRaises(AccessDenied):
+                await self.auth.require(user, Operation.DELETE_DEFINITION, confirmed=True)
+        with self.assertRaises(AccessDenied):
+            await self.auth.require('admin', Operation.DELETE_DEFINITION)
+        await self.auth.require('admin', Operation.DELETE_DEFINITION, confirmed=True)
+        self.users['a'].is_admin = True
+        await self.auth.require('a', Operation.DELETE_DEFINITION, confirmed=True)

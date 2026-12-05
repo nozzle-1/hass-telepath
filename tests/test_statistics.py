@@ -164,3 +164,23 @@ class StatisticsTests(unittest.IsolatedAsyncioTestCase):
         for start, end in ((True, 200), (0, 0), (-1, 10), (0, 367 * 86400)):
             with self.assertRaises(ValueError):
                 await pulse_statistics(self.worker, actor_id='a', recipient_id='b', start=start, end=end)
+
+    async def test_delete_signal_preserves_exchange_history(self):
+        from custom_components.telepath.repository import CommandConflict
+        await self.emit(105)
+        with self.assertRaises(CommandConflict):
+            await self.repository.delete_definition(kind='signal', definition_id=self.signal['id'], version=2)
+        result = await self.repository.delete_definition(kind='signal', definition_id=self.signal['id'], version=1)
+        self.assertEqual(result['catalogue'], [])
+        self.assertEqual((await self.query())['total'], 1)
+
+    async def test_delete_category_detaches_signals_and_checks_revisions(self):
+        result = await self.repository.edit_category(label='Category')
+        category = result['categories'][0]
+        await self.repository.edit_signal(signal_id=self.signal['id'], version=1,
+            label='Signal', message='Message', icon='mdi:heart', category_id=category['id'])
+        result = await self.repository.delete_definition(kind='category', definition_id=category['id'], version=1)
+        self.assertEqual(result['categories'], [])
+        self.assertIsNone(result['catalogue'][0]['category_id'])
+        self.assertIsNone(result['catalogue'][0]['category_label'])
+        self.assertEqual(result['catalogue'][0]['version'], 3)

@@ -61,12 +61,17 @@ class Communication:
     async def edit_category(self, **definition):
         return await self.edit_signal(_category=True, **definition)
 
-    async def edit_signal(self, _category=False, **definition):
+    async def edit_signal(self, _category=False, _delete=False, **definition):
         # Shield commit + cache publication together from a disconnected caller.
         async def edit():
             async with self._admission:
                 if not self.accepting:
                     raise StorageUnavailable("communication stopped")
+                if _delete:
+                    result = await self.repository.delete_definition(**definition)
+                    self.catalogue = result["catalogue"]
+                    self.categories = result["categories"]
+                    return result
                 if _category:
                     result = await self.repository.edit_category(**definition)
                     self.catalogue = result['catalogue']

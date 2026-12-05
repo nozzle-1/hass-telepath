@@ -19,6 +19,7 @@ def async_register_api(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_category_edit)
     websocket_api.async_register_command(hass, websocket_send)
     websocket_api.async_register_command(hass, websocket_debug_notify)
+    websocket_api.async_register_command(hass, websocket_delete_definition)
     websocket_api.async_register_command(hass, websocket_clear_history)
     websocket_api.async_register_command(hass, websocket_command_status)
 
@@ -464,5 +465,43 @@ async def websocket_clear_history(hass, connection, msg):
         connection.send_error(msg["id"], "unauthorized", "Access denied")
     except AdmissionFull:
         connection.send_error(msg["id"], "busy", "Send in progress")
+    except (StorageUnavailable, sqlite3.Error, OSError):
+        connection.send_error(msg["id"], "storage_unavailable", "Storage unavailable")
+
+
+@websocket_api.websocket_command(vol.All(vol.Schema({
+    "type": "telepath/definition/delete",
+    vol.Required("kind"): vol.In(("signal", "category")),
+    vol.Required("definition_id"): vol.All(str, vol.Length(min=1, max=64)),
+    vol.Required("version"): _positive_version,
+    vol.Required("confirmed"): True,
+})))
+@websocket_api.async_response
+async def websocket_delete_definition(hass, connection, msg):
+    from .repository import CommandConflict, InvalidSignal
+    from .storage import StorageUnavailable
+    import sqlite3
+
+    runtime = hass.data.get(DOMAIN)
+    if runtime is None or not runtime.accepting or runtime.communication is None:
+        connection.send_error(msg["id"], "not_loaded", "Telepath is unavailable")
+        return
+    try:
+        await runtime.authorization.require(
+            connection.user.id if connection.user else None,
+            Operation.DELETE_DEFINITION, confirmed=msg["confirmed"],
+        )
+        if hass.data.get(DOMAIN) is not runtime or not runtime.accepting or runtime.backup_active:
+            raise StorageUnavailable("runtime unavailable")
+        result = await runtime.communication.edit_signal(
+            _delete=True, kind=msg["kind"], definition_id=msg["definition_id"], version=msg["version"],
+        )
+        connection.send_result(msg["id"], result)
+    except AccessDenied:
+        connection.send_error(msg["id"], "unauthorized", "Access denied")
+    except CommandConflict:
+        connection.send_error(msg["id"], "conflict", "Definition conflict")
+    except InvalidSignal:
+        connection.send_error(msg["id"], "invalid_signal", "Invalid definition")
     except (StorageUnavailable, sqlite3.Error, OSError):
         connection.send_error(msg["id"], "storage_unavailable", "Storage unavailable")

@@ -1013,7 +1013,7 @@ describe("tab navigation", () => {
     await settle(panel);
     const create = [
       ...page(panel, "catalogue").querySelectorAll("button"),
-    ].find((button) => button.textContent === "Créer un signal")!;
+    ].find((button) => button.textContent?.trim() === "Créer un signal")!;
     create.click();
     await settle(panel);
     const input =
@@ -1412,5 +1412,30 @@ describe("history deletion", () => {
   it("hides deletion for non-administrators", async () => {
     const panel = await mount();
     expect(panel.shadowRoot!.querySelector(".clear-history")).toBeNull();
+  });
+});
+
+
+describe("definition deletion", () => {
+  it("offers confirmed deletion only in advanced for admins", async () => {
+    const callWS = vi.fn().mockResolvedValueOnce(catalogueReady).mockResolvedValue({ catalogue: [], categories: [] });
+    const panel = await mount({ ...session(callWS), user: { id: "a", is_admin: true } });
+    const button = panel.shadowRoot!.querySelector<HTMLButtonElement>("#panel-advanced .archive-action")!;
+    expect(button).not.toBeNull();
+    const tile = button.closest(".catalogue-card")!;
+    expect(tile.querySelector(".signal-title")?.textContent).toBeTruthy();
+    expect(tile.querySelector(".preview")?.textContent).toBeTruthy();
+    expect(tile.querySelector(".favorite, .edit-signal")).toBeNull();
+    expect(button.querySelector("ha-icon")?.getAttribute("icon")).toBe("mdi:trash-can-outline");
+    const confirm = vi.fn().mockReturnValue(false);
+    vi.stubGlobal("confirm", confirm);
+    button.click();
+    await settle(panel);
+    expect(callWS.mock.calls.some(([msg]) => msg.type === "telepath/definition/delete")).toBe(false);
+    confirm.mockReturnValue(true);
+    button.click();
+    await settle(panel);
+    expect(callWS).toHaveBeenCalledWith(expect.objectContaining({ type: "telepath/definition/delete", kind: "signal", confirmed: true }));
+    vi.unstubAllGlobals();
   });
 });

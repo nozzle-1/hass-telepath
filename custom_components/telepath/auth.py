@@ -36,6 +36,7 @@ class Operation(StrEnum):
     CANCEL_REQUEST = "cancel_request"
     ACKNOWLEDGE = "acknowledge"
     RESPOND = "respond"
+    DELETE_DEFINITION = "delete_definition"
     ERASE_COMMUNICATIONS = "erase_communications"
 
 
@@ -127,7 +128,7 @@ class Authorization:
                 operation in {Operation.READ, Operation.CATALOGUE,
                               Operation.SHARED_SETTINGS, Operation.DEBUG_NOTIFY}
                 or (operation is Operation.PREFERENCES and owner_id == actor.id)
-                or (operation is Operation.ERASE_COMMUNICATIONS and confirmed is True)
+                or (operation in {Operation.ERASE_COMMUNICATIONS, Operation.DELETE_DEFINITION} and confirmed is True)
             )
             if not allowed:
                 raise AccessDenied("access denied")
@@ -142,7 +143,7 @@ class Authorization:
                 allowed = owner_id == actor.id
             elif operation in _RECIPIENT:
                 allowed = owner_id == other and recipient_id == actor.id
-            elif operation is Operation.ERASE_COMMUNICATIONS:
+            elif operation in {Operation.ERASE_COMMUNICATIONS, Operation.DELETE_DEFINITION}:
                 allowed = actor.is_admin and confirmed is True
         if not allowed:
             raise AccessDenied("access denied")
