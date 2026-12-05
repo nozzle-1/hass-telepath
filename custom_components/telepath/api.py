@@ -19,6 +19,7 @@ def async_register_api(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_category_edit)
     websocket_api.async_register_command(hass, websocket_send)
     websocket_api.async_register_command(hass, websocket_debug_notify)
+    websocket_api.async_register_command(hass, websocket_clear_history)
     websocket_api.async_register_command(hass, websocket_command_status)
 
 
@@ -427,4 +428,41 @@ async def websocket_preferences(hass, connection, msg):
     except AccessDenied:
         connection.send_error(msg["id"], "unauthorized", "Access denied")
     except (StorageUnavailable, OSError):
+        connection.send_error(msg["id"], "storage_unavailable", "Storage unavailable")
+
+
+@websocket_api.websocket_command(
+    vol.All(
+        vol.Schema({"type": "telepath/history/clear", vol.Required("confirmed"): True})
+    )
+)
+@websocket_api.async_response
+async def websocket_clear_history(hass, connection, msg):
+    from .communication import AdmissionFull
+    from .storage import StorageUnavailable
+    import sqlite3
+
+    runtime = hass.data.get(DOMAIN)
+    if runtime is None or not runtime.accepting or runtime.communication is None:
+        connection.send_error(msg["id"], "not_loaded", "Telepath is unavailable")
+        return
+    try:
+        await runtime.authorization.require(
+            connection.user.id if connection.user else None,
+            Operation.ERASE_COMMUNICATIONS,
+            confirmed=msg["confirmed"],
+        )
+        if (
+            hass.data.get(DOMAIN) is not runtime
+            or not runtime.accepting
+            or runtime.backup_active
+        ):
+            raise StorageUnavailable("runtime unavailable")
+        await runtime.communication.clear_history()
+        connection.send_result(msg["id"], {})
+    except AccessDenied:
+        connection.send_error(msg["id"], "unauthorized", "Access denied")
+    except AdmissionFull:
+        connection.send_error(msg["id"], "busy", "Send in progress")
+    except (StorageUnavailable, sqlite3.Error, OSError):
         connection.send_error(msg["id"], "storage_unavailable", "Storage unavailable")

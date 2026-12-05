@@ -1389,3 +1389,28 @@ describe("administrator navigation", () => {
     expect(panel.shadowRoot!.querySelector("#tab-advanced")).not.toBeNull();
   });
 });
+
+
+describe("history deletion", () => {
+  it("requires confirmation and clears through the API", async () => {
+    const callWS = vi.fn().mockResolvedValue(ready);
+    const hass = { ...session(callWS), user: { id: "a", is_admin: true } };
+    const panel = await mount(hass);
+    const button = panel.shadowRoot!.querySelector<HTMLButtonElement>(".clear-history")!;
+    const confirm = vi.fn().mockReturnValue(false);
+    vi.stubGlobal("confirm", confirm);
+    button.click();
+    await settle(panel);
+    expect(callWS).not.toHaveBeenCalledWith({ type: "telepath/history/clear", confirmed: true });
+    confirm.mockReturnValue(true);
+    button.click();
+    await settle(panel);
+    expect(callWS).toHaveBeenCalledWith({ type: "telepath/history/clear", confirmed: true });
+    expect(panel.shadowRoot!.querySelector("#panel-advanced")!.textContent).toContain("Historique supprimé.");
+    vi.unstubAllGlobals();
+  });
+  it("hides deletion for non-administrators", async () => {
+    const panel = await mount();
+    expect(panel.shadowRoot!.querySelector(".clear-history")).toBeNull();
+  });
+});

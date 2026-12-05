@@ -52,6 +52,34 @@ class CommunicationTests(unittest.IsolatedAsyncioTestCase):
     async def count(self, table):
         return await self.worker.run(lambda db: db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0])
 
+    async def test_clear_history_preserves_catalogue_and_removes_cache(self):
+        await self.communication.send(self.actor, **self.payload())
+        await self.drain()
+        self.assertEqual(await self.count('events'), 1)
+        catalogue = await self.repository.catalogue()
+        await self.communication.clear_history()
+        for table in ('events', 'pulse_commands', 'notification_attempts'):
+            self.assertEqual(await self.count(table), 0)
+        self.assertEqual(await self.repository.catalogue(), catalogue)
+        self.assertFalse(self.communication.commands)
+        await self.communication.clear_history()
+
+    async def test_clear_history_refuses_unfinished_send(self):
+        started, release = asyncio.Event(), asyncio.Event()
+        async def notify(*args):
+            started.set()
+            await release.wait()
+            return 'called'
+        self.communication.notify = notify
+        sending = asyncio.create_task(self.communication.send(self.actor, **self.payload()))
+        await started.wait()
+        with self.assertRaises(AdmissionFull):
+            await self.communication.clear_history()
+        release.set()
+        await sending
+        await self.drain()
+        self.assertEqual(await self.count('events'), 1)
+
     async def test_debug_targets_self_or_peer_without_history(self):
         from custom_components.telepath.auth import AccessDenied
         payload = dict(signal_id=self.signal['id'], version=self.signal['version'])

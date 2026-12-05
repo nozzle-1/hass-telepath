@@ -8,7 +8,7 @@ interface HomeAssistant {
   locale?: { language?: string };
   connected: boolean;
   connection: object;
-  user: { id: string };
+  user: { id: string; is_admin?: boolean };
   callWS<T>(message: { type: string; [key: string]: unknown }): Promise<T>;
 }
 interface Category {
@@ -109,6 +109,8 @@ function commandId(): string {
 /** Pulse communication panel. Identity, message and routing remain server controlled. */
 export class TelepathPanel extends LitElement {
   static properties = {
+    historyBusy: { state: true },
+    historyMessage: { state: true },
     debugOpen: { state: true },
     debugBusy: { state: true },
     debugMessage: { state: true },
@@ -136,6 +138,8 @@ export class TelepathPanel extends LitElement {
     dropCategory: { state: true },
     editorMessage: { state: true },
   };
+  private historyBusy = false;
+  private historyMessage = "";
   private debugOpen = false;
   private debugBusy = false;
   private debugMessage = "";
@@ -199,9 +203,10 @@ export class TelepathPanel extends LitElement {
   private dialogTrigger?: HTMLElement;
   private touchPosition?: { x: number; y: number };
   private startPanelTouch = (event: TouchEvent) => {
-    this.touchPosition = event.touches.length === 1
-      ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
-      : undefined;
+    this.touchPosition =
+      event.touches.length === 1
+        ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+        : undefined;
   };
   private containPanelScroll(event: Event, deltaY: number) {
     if (!deltaY || !event.cancelable) return;
@@ -210,11 +215,14 @@ export class TelepathPanel extends LitElement {
     for (const element of event.composedPath()) {
       if (element === this) break;
       if (!(element instanceof HTMLElement)) continue;
-      if (!/^(auto|scroll)$/.test(getComputedStyle(element).overflowY)) continue;
+      if (!/^(auto|scroll)$/.test(getComputedStyle(element).overflowY))
+        continue;
       const remaining = element.scrollHeight - element.clientHeight;
-      if (remaining > 0 && (deltaY < 0
-        ? element.scrollTop > 0
-        : element.scrollTop < remaining - 1)) return;
+      if (
+        remaining > 0 &&
+        (deltaY < 0 ? element.scrollTop > 0 : element.scrollTop < remaining - 1)
+      )
+        return;
     }
     event.preventDefault();
   }
@@ -238,8 +246,14 @@ export class TelepathPanel extends LitElement {
       // Use the layout position, not the scrolled visual position. WebViews can
       // pan the document when focusing controls; feeding that pan back into our
       // height makes the panel grow and triggers another scroll/resize cycle.
-      const top = Math.max(0, this.getBoundingClientRect().top + window.scrollY);
-      const height = Math.max(0, (viewport?.height ?? window.innerHeight) - top);
+      const top = Math.max(
+        0,
+        this.getBoundingClientRect().top + window.scrollY,
+      );
+      const height = Math.max(
+        0,
+        (viewport?.height ?? window.innerHeight) - top,
+      );
       const value = `${height}px`;
       if (this.style.getPropertyValue("--telepath-panel-height") !== value)
         this.style.setProperty("--telepath-panel-height", value);
@@ -1529,13 +1543,17 @@ export class TelepathPanel extends LitElement {
     }
   `;
 
-  private get language(): Language { return language(this.hass?.locale?.language ?? this.hass?.language); }
+  private get language(): Language {
+    return language(this.hass?.locale?.language ?? this.hass?.language);
+  }
   private t(key: string, values?: Record<string, string | number>) {
     return translate(this.language, key, values);
   }
   connectedCallback() {
     super.connectedCallback();
-    this.addEventListener("touchstart", this.startPanelTouch, { passive: true });
+    this.addEventListener("touchstart", this.startPanelTouch, {
+      passive: true,
+    });
     this.addEventListener("touchmove", this.movePanelTouch, { passive: false });
     this.addEventListener("wheel", this.wheelPanel, { passive: false });
     void this.loadFormControls();
@@ -1600,8 +1618,11 @@ export class TelepathPanel extends LitElement {
     this.lang = this.language;
   }
   protected updated(changed: PropertyValues) {
-    if (this.activeTab === "statistics" && this.authorized &&
-      (changed.has("activeTab") || changed.has("authorized")))
+    if (
+      this.activeTab === "statistics" &&
+      this.authorized &&
+      (changed.has("activeTab") || changed.has("authorized"))
+    )
       void this.loadStatistics();
     if (changed.has("editing") && this.editing !== undefined) {
       const scale = this.shadowRoot?.querySelector<HTMLSelectElement>(
@@ -1732,18 +1753,19 @@ export class TelepathPanel extends LitElement {
         void this.refresh();
         return;
       }
-      this.preferencesMessage =
-        "Unable to save preferences. Please try again.";
+      this.preferencesMessage = "Unable to save preferences. Please try again.";
     } finally {
       if (generation === this.generation) this.preferencesBusy = false;
     }
   }
   private showSendToast(message: string) {
-    this.dispatchEvent(new CustomEvent("hass-notification", {
-      detail: { message: this.t(message) },
-      bubbles: true,
-      composed: true,
-    }));
+    this.dispatchEvent(
+      new CustomEvent("hass-notification", {
+        detail: { message: this.t(message) },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
   private async send(signal: Signal, recover = false) {
     const hass = this.hass;
@@ -1800,10 +1822,16 @@ export class TelepathPanel extends LitElement {
               : code === "invalid_signal"
                 ? this.t("This signal has changed. Refresh the catalogue.")
                 : code === "conflict"
-                  ? this.t("This command conflicts with an existing command. Refresh the catalogue.")
+                  ? this.t(
+                      "This command conflicts with an existing command. Refresh the catalogue.",
+                    )
                   : code === "not_loaded"
-                    ? this.t("Telepath is unavailable. The send outcome is unknown.")
-                    : this.t("Unknown outcome. Check the same command before sending again.");
+                    ? this.t(
+                        "Telepath is unavailable. The send outcome is unknown.",
+                      )
+                    : this.t(
+                        "Unknown outcome. Check the same command before sending again.",
+                      );
       this.feedback = {
         ...this.feedback,
         [signal.id]: {
@@ -1825,11 +1853,12 @@ export class TelepathPanel extends LitElement {
         this.preferencesBusy = false;
         this.preferencesMessage = "";
         this.debugOpen = false;
-    this.debugBusy = false;
-    this.debugMessage = "";
-    this.participants = [];
-    this.authorized = false;
-        this.status = "Access is restricted to the configured participants and administrators.";
+        this.debugBusy = false;
+        this.debugMessage = "";
+        this.participants = [];
+        this.authorized = false;
+        this.status =
+          "Access is restricted to the configured participants and administrators.";
       }
     }
   }
@@ -1871,15 +1900,16 @@ export class TelepathPanel extends LitElement {
       if (generation !== this.generation) return;
       if (result) this.showResult(signal.id, entry.command, result);
       else {
-        this.showSendToast(this.t("Command not found. You can retry the same send."));
+        this.showSendToast(
+          this.t("Command not found. You can retry the same send."),
+        );
         this.feedback = {
           ...this.feedback,
           [signal.id]: {
             ...entry,
             busy: false,
             uncertain: true,
-            message:
-              this.t("Command not found. You can retry the same send."),
+            message: this.t("Command not found. You can retry the same send."),
           },
         };
       }
@@ -1898,11 +1928,12 @@ export class TelepathPanel extends LitElement {
         this.feedback = {};
         this.intensities = {};
         this.debugOpen = false;
-    this.debugBusy = false;
-    this.debugMessage = "";
-    this.participants = [];
-    this.authorized = false;
-        this.status = "Access is restricted to the configured participants and administrators.";
+        this.debugBusy = false;
+        this.debugMessage = "";
+        this.participants = [];
+        this.authorized = false;
+        this.status =
+          "Access is restricted to the configured participants and administrators.";
         return;
       }
       this.showSendToast(this.t("Unable to check. No new signal was sent."));
@@ -2222,11 +2253,12 @@ export class TelepathPanel extends LitElement {
         this.editing = undefined;
         this.categoryEditing = undefined;
         this.debugOpen = false;
-    this.debugBusy = false;
-    this.debugMessage = "";
-    this.participants = [];
-    this.authorized = false;
-        this.status = "Access is restricted to the configured participants and administrators.";
+        this.debugBusy = false;
+        this.debugMessage = "";
+        this.participants = [];
+        this.authorized = false;
+        this.status =
+          "Access is restricted to the configured participants and administrators.";
       }
     } finally {
       if (generation === this.generation) this.saving = false;
@@ -2278,10 +2310,10 @@ export class TelepathPanel extends LitElement {
         "Save not confirmed. Refresh the catalogue before trying again.";
       if ((error as { code?: string })?.code === "unauthorized") {
         this.debugOpen = false;
-    this.debugBusy = false;
-    this.debugMessage = "";
-    this.participants = [];
-    this.authorized = false;
+        this.debugBusy = false;
+        this.debugMessage = "";
+        this.participants = [];
+        this.authorized = false;
         this.catalogue = [];
         this.categories = [];
         this.statistics = undefined;
@@ -2318,14 +2350,18 @@ export class TelepathPanel extends LitElement {
             ✕
           </button>
         </div>
-        <p class="preview">${this.t("Organize shared signals. Their history is preserved.")}</p>
+        <p class="preview">
+          ${this.t("Organize shared signals. Their history is preserved.")}
+        </p>
         <button
           @click=${() => {
             this.categoryEditing = null;
             this.editorMessage = "";
           }}
           ?disabled=${this.saving || this.backupActive}
-        >${this.t("Add a category")}</button>
+        >
+          ${this.t("Add a category")}
+        </button>
         <div class="category-list">
           ${this.categories.map(
             (category) =>
@@ -2338,17 +2374,25 @@ export class TelepathPanel extends LitElement {
                   >${category.label}<small
                     >${category.archived
                       ? this.t("Archived")
-                      : this.t("{count} signal(s)", { count: this.catalogue.filter((s) => !s.archived && s.category_id === category.id).length })}</small
+                      : this.t("{count} signal(s)", {
+                          count: this.catalogue.filter(
+                            (s) => !s.archived && s.category_id === category.id,
+                          ).length,
+                        })}</small
                   ></span
                 >
                 <button
-                  aria-label=${this.t("Edit category {name}", { name: category.label })}
+                  aria-label=${this.t("Edit category {name}", {
+                    name: category.label,
+                  })}
                   @click=${() => {
                     this.categoryEditing = category;
                     this.editorMessage = "";
                   }}
                   ?disabled=${this.saving || this.backupActive}
-                >${this.t("Edit")}</button>
+                >
+                  ${this.t("Edit")}
+                </button>
               </div>`,
           )}
         </div>
@@ -2392,7 +2436,9 @@ export class TelepathPanel extends LitElement {
           .value=${category?.label ?? ""}
         ></ha-input>
         ${this.renderIconPicker(category?.icon ?? "mdi:folder-outline")}
-        <p class="preview">${this.t("Archiving preserves associated signals and their history.")}</p>
+        <p class="preview">
+          ${this.t("Archiving preserves associated signals and their history.")}
+        </p>
         <p role="status">${this.t(this.editorMessage)}</p>
         <div class="dialog-actions">
           ${category
@@ -2410,7 +2456,9 @@ export class TelepathPanel extends LitElement {
             type="button"
             ?disabled=${this.saving}
             @click=${this.closeEditor}
-          >${this.t("Cancel")}</button>
+          >
+            ${this.t("Cancel")}
+          </button>
           <button class="primary" ?disabled=${this.saving || this.backupActive}>
             ${this.saving ? this.t("Saving…") : this.t("Save")}
           </button>
@@ -2503,7 +2551,11 @@ export class TelepathPanel extends LitElement {
             })),
           ],
         )}
-        <p class="preview">${this.t("The name, icon and message appear on the button and in the notification. Past emissions keep their original definition.")}</p>
+        <p class="preview">
+          ${this.t(
+            "The name, icon and message appear on the button and in the notification. Past emissions keep their original definition.",
+          )}
+        </p>
         <p role="status">${this.t(this.editorMessage)}</p>
         <div class="dialog-actions">
           ${signal
@@ -2519,7 +2571,8 @@ export class TelepathPanel extends LitElement {
                   })}
               >
                 <ha-icon icon="mdi:archive-outline" aria-hidden="true"></ha-icon
-                >${this.t("Archive")}</button>`
+                >${this.t("Archive")}
+              </button>`
             : ""}
           <button
             class="primary"
@@ -2532,14 +2585,17 @@ export class TelepathPanel extends LitElement {
             type="button"
             ?disabled=${this.saving}
             @click=${this.closeEditor}
-          >${this.t("Cancel")}</button>
+          >
+            ${this.t("Cancel")}
+          </button>
         </div>
       </form>
     </dialog>`;
   }
   private async loadStatistics() {
     if (!this.authorized || !this.hass?.connected) return;
-    const form = this.shadowRoot?.querySelector<HTMLFormElement>("form.statistics");
+    const form =
+      this.shadowRoot?.querySelector<HTMLFormElement>("form.statistics");
     if (!form) return;
     const values = this.formValues(form);
     const days = Number(values.get("days"));
@@ -2571,10 +2627,10 @@ export class TelepathPanel extends LitElement {
           : "Statistics unavailable. Please try again.";
       if (code === "unauthorized") {
         this.debugOpen = false;
-    this.debugBusy = false;
-    this.debugMessage = "";
-    this.participants = [];
-    this.authorized = false;
+        this.debugBusy = false;
+        this.debugMessage = "";
+        this.participants = [];
+        this.authorized = false;
         this.catalogue = [];
         this.categories = [];
         this.preferences = {
@@ -2586,7 +2642,8 @@ export class TelepathPanel extends LitElement {
         this.preferencesMessage = "";
         this.feedback = {};
         this.intensities = {};
-        this.status = "Access is restricted to the configured participants and administrators.";
+        this.status =
+          "Access is restricted to the configured participants and administrators.";
       }
     } finally {
       if (generation === this.generation && request === this.statisticsRequest)
@@ -2596,7 +2653,10 @@ export class TelepathPanel extends LitElement {
   private renderStatistics() {
     const stats = this.statistics;
     return html`<div class="statistics-content">
-      <form class="statistics" @submit=${(event: Event) => event.preventDefault()}>
+      <form
+        class="statistics"
+        @submit=${(event: Event) => event.preventDefault()}
+      >
         ${this.renderSelect(
           "days",
           this.t("Rolling period"),
@@ -2607,40 +2667,66 @@ export class TelepathPanel extends LitElement {
           })),
           () => void this.loadStatistics(),
         )}
-        ${this.renderSelect("direction", this.t("Direction"), "both", [
-          { value: "both", label: this.t("Both directions") },
-          { value: "sent", label: this.t("Sent by me") },
-          { value: "received", label: this.t("Received by me") },
-        ], () => void this.loadStatistics())}
-        ${this.renderSelect("category_id", this.t("Historical category"), "all", [
-          { value: "all", label: this.t("All categories") },
-          { value: "", label: this.t("Uncategorized") },
-          ...this.categories.map((c) => ({
-            value: c.id,
-            label: `${c.label}${c.archived ? this.t(" (archived)") : ""}`,
-          })),
-        ], () => void this.loadStatistics())}
+        ${this.renderSelect(
+          "direction",
+          this.t("Direction"),
+          "both",
+          [
+            { value: "both", label: this.t("Both directions") },
+            { value: "sent", label: this.t("Sent by me") },
+            { value: "received", label: this.t("Received by me") },
+          ],
+          () => void this.loadStatistics(),
+        )}
+        ${this.renderSelect(
+          "category_id",
+          this.t("Historical category"),
+          "all",
+          [
+            { value: "all", label: this.t("All categories") },
+            { value: "", label: this.t("Uncategorized") },
+            ...this.categories.map((c) => ({
+              value: c.id,
+              label: `${c.label}${c.archived ? this.t(" (archived)") : ""}`,
+            })),
+          ],
+          () => void this.loadStatistics(),
+        )}
       </form>
       <p role="status">
-        ${this.statisticsBusy ? this.t("Loading…") : this.t(this.statisticsMessage)}
+        ${this.statisticsBusy
+          ? this.t("Loading…")
+          : this.t(this.statisticsMessage)}
       </p>
       ${stats
         ? html`<div class="metrics">
               <article>
-                <span>${this.t("Total emissions")}</span><strong>${stats.total}</strong>
+                <span>${this.t("Total emissions")}</span
+                ><strong>${stats.total}</strong>
               </article>
               <article>
                 <span>${this.t("Sent")}</span><strong>${stats.sent}</strong>
               </article>
               <article>
-                <span>${this.t("Received")}</span><strong>${stats.received}</strong>
+                <span>${this.t("Received")}</span
+                ><strong>${stats.received}</strong>
               </article>
             </div>
             <p class="notice">
-              ${this.t("{total} recorded emission(s): {sent} sent, {received} received. Time zone: {zone}. Notifications and unpersisted emissions are not counted.", { total: stats.total, sent: stats.sent, received: stats.received, zone: stats.time_zone })}
+              ${this.t(
+                "{total} recorded emission(s): {sent} sent, {received} received. Time zone: {zone}. Notifications and unpersisted emissions are not counted.",
+                {
+                  total: stats.total,
+                  sent: stats.sent,
+                  received: stats.received,
+                  zone: stats.time_zone,
+                },
+              )}
             </p>
             ${stats.total === 0
-              ? html`<p>${this.t("No emissions recorded for these filters.")}</p>`
+              ? html`<p>
+                  ${this.t("No emissions recorded for these filters.")}
+                </p>`
               : ""}
             ${this.activeTab === "statistics"
               ? html`<telepath-statistics-charts
@@ -2659,7 +2745,9 @@ export class TelepathPanel extends LitElement {
                 tabindex="0"
               >
                 <table>
-                  <caption>${this.t("Each version keeps its label and scale.")}</caption>
+                  <caption>
+                    ${this.t("Each version keeps its label and scale.")}
+                  </caption>
                   <thead>
                     <tr>
                       <th>${this.t("Signal")}</th>
@@ -2674,7 +2762,8 @@ export class TelepathPanel extends LitElement {
                         html`<tr>
                           <th scope="row">
                             ${row.label} (v${row.version})<br /><small
-                              >${row.category_label ?? this.t("Uncategorized")}</small
+                              >${row.category_label ??
+                              this.t("Uncategorized")}</small
                             >
                           </th>
                           <td>${row.count}</td>
@@ -2732,7 +2821,10 @@ export class TelepathPanel extends LitElement {
               </div>
               <h3>${this.t("Distribution by day and hour")}</h3>
               <p>
-                ${this.t("Counts in local time ({zone}). Repeated hours are added to the same cell.", { zone: stats.time_zone })}
+                ${this.t(
+                  "Counts in local time ({zone}). Repeated hours are added to the same cell.",
+                  { zone: stats.time_zone },
+                )}
               </p>
               <div
                 class="table-scroll"
@@ -2741,7 +2833,9 @@ export class TelepathPanel extends LitElement {
                 tabindex="0"
               >
                 <table>
-                  <caption>${this.t("Number of emissions by weekday and hour")}</caption>
+                  <caption>
+                    ${this.t("Number of emissions by weekday and hour")}
+                  </caption>
                   <thead>
                     <tr>
                       <th>${this.t("Day")}</th>
@@ -2788,7 +2882,13 @@ export class TelepathPanel extends LitElement {
               >
                 <table>
                   <caption>
-                    ${this.t("Chronological order; UTC offsets distinguish repeated hours. Showing the latest {count} emission(s) of {total}.", { count: stats.timeline?.length ?? 0, total: stats.total })}
+                    ${this.t(
+                      "Chronological order; UTC offsets distinguish repeated hours. Showing the latest {count} emission(s) of {total}.",
+                      {
+                        count: stats.timeline?.length ?? 0,
+                        total: stats.total,
+                      },
+                    )}
                   </caption>
                   <thead>
                     <tr>
@@ -2807,7 +2907,9 @@ export class TelepathPanel extends LitElement {
                             ${event.label} (v${event.version})
                           </th>
                           <td>
-                            ${event.direction === "sent" ? this.t("Sent emission") : this.t("Received emission")}
+                            ${event.direction === "sent"
+                              ? this.t("Sent emission")
+                              : this.t("Received emission")}
                           </td>
                           <td>
                             ${event.intensity === null
@@ -2840,7 +2942,9 @@ export class TelepathPanel extends LitElement {
         `telepath:last-tab:${this.hass?.user.id}`,
       );
       this.activeTab =
-        tab && this.availableTabs().includes(tab) ? tab : this.availableTabs()[0];
+        tab && this.availableTabs().includes(tab)
+          ? tab
+          : this.availableTabs()[0];
     } catch {
       // Storage can be disabled in embedded browsers; navigation still works.
     }
@@ -2940,7 +3044,9 @@ export class TelepathPanel extends LitElement {
                     <button
                       class="favorite"
                       title=${this.t("Add or remove from favorites")}
-                      aria-label=${this.t("Favorite: {name}", { name: signal.label })}
+                      aria-label=${this.t("Favorite: {name}", {
+                        name: signal.label,
+                      })}
                       aria-pressed=${this.preferences.favorites.includes(
                         signal.id,
                       )}
@@ -2967,7 +3073,9 @@ export class TelepathPanel extends LitElement {
                     </button>
                     <button
                       class="edit-signal"
-                      aria-label=${this.t("Edit: {name}", { name: signal.label })}
+                      aria-label=${this.t("Edit: {name}", {
+                        name: signal.label,
+                      })}
                       title=${this.t("Edit")}
                       ?disabled=${this.saving || this.backupActive}
                       @click=${() => {
@@ -2982,7 +3090,10 @@ export class TelepathPanel extends LitElement {
                     ${signal.intensity_min != null &&
                     signal.intensity_max != null
                       ? html`<p class="catalogue-intensity">
-                          ${this.t("Intensity: {min} to {max}", { min: signal.intensity_min!, max: signal.intensity_max! })}
+                          ${this.t("Intensity: {min} to {max}", {
+                            min: signal.intensity_min!,
+                            max: signal.intensity_max!,
+                          })}
                         </p>`
                       : ""}
                   </div>`
@@ -2992,7 +3103,9 @@ export class TelepathPanel extends LitElement {
                     ><button
                       class="send send-action"
                       title=${this.t("Send: {name}", { name: signal.label })}
-                      aria-label=${this.t("Send: {name}", { name: signal.label })}
+                      aria-label=${this.t("Send: {name}", {
+                        name: signal.label,
+                      })}
                       ?disabled=${!this.hass?.connected ||
                       this.backupActive ||
                       !!feedback?.busy ||
@@ -3022,10 +3135,15 @@ export class TelepathPanel extends LitElement {
                       min="0"
                       max=${signal.intensity_max}
                       step="1"
-                      aria-label=${this.t("Intensity for {name}", { name: signal.label })}
+                      aria-label=${this.t("Intensity for {name}", {
+                        name: signal.label,
+                      })}
                       aria-valuetext=${this.intensities[signal.id] === undefined
                         ? this.t("No intensity")
-                        : this.t("{value} out of {max}", { value: this.intensities[signal.id]!, max: signal.intensity_max })}
+                        : this.t("{value} out of {max}", {
+                            value: this.intensities[signal.id]!,
+                            max: signal.intensity_max,
+                          })}
                       ?disabled=${!this.hass?.connected ||
                       this.backupActive ||
                       !!feedback?.busy ||
@@ -3058,17 +3176,21 @@ export class TelepathPanel extends LitElement {
                 : ""}
               ${!manage && feedback
                 ? html`${feedback.uncertain
-                      ? html`<button
-                          ?disabled=${feedback.busy || !this.hass?.connected}
-                          @click=${() => this.send(signal, true)}
-                        >${this.t("Retry the same send")}</button>`
-                      : ""}
-                    ${feedback.result?.persistence === "pending"
-                      ? html`<button
-                          ?disabled=${feedback.busy || !this.hass?.connected}
-                          @click=${() => this.checkStatus(signal)}
-                        >${this.t("Check persistence")}</button>`
-                      : ""}`
+                    ? html`<button
+                        ?disabled=${feedback.busy || !this.hass?.connected}
+                        @click=${() => this.send(signal, true)}
+                      >
+                        ${this.t("Retry the same send")}
+                      </button>`
+                    : ""}
+                  ${feedback.result?.persistence === "pending"
+                    ? html`<button
+                        ?disabled=${feedback.busy || !this.hass?.connected}
+                        @click=${() => this.checkStatus(signal)}
+                      >
+                        ${this.t("Check persistence")}
+                      </button>`
+                    : ""}`
                 : ""}
             </article>`;
           },
@@ -3078,7 +3200,11 @@ export class TelepathPanel extends LitElement {
         ? html`<div class="empty-state">
             <ha-icon icon="mdi:message-outline"></ha-icon>
             <h3>${this.t("No signals available")}</h3>
-            <p>${this.t("Create or restore a signal in the catalogue to get started.")}</p>
+            <p>
+              ${this.t(
+                "Create or restore a signal in the catalogue to get started.",
+              )}
+            </p>
           </div>`
         : ""}
     `;
@@ -3089,7 +3215,11 @@ export class TelepathPanel extends LitElement {
       return html`<div class="empty-state">
         <ha-icon icon="mdi:message-outline"></ha-icon>
         <h3>${this.t("No signals available")}</h3>
-        <p>${this.t("Create or restore a signal in the catalogue to get started.")}</p>
+        <p>
+          ${this.t(
+            "Create or restore a signal in the catalogue to get started.",
+          )}
+        </p>
       </div>`;
     // Include categories referenced by signals even when archived or absent from bootstrap.
     const ids = [
@@ -3106,7 +3236,9 @@ export class TelepathPanel extends LitElement {
       const category = this.categories.find((category) => category.id === id);
       if (!signals.length && (!manage || category?.archived)) return "";
       const label = id
-        ? (category?.label ?? signals[0]?.category_label ?? this.t("Other signals"))
+        ? (category?.label ??
+          signals[0]?.category_label ??
+          this.t("Other signals"))
         : this.t("Uncategorized");
       return html`<section
         class=${`signal-section ${manage && this.dropCategory === id ? "category-drop-target" : ""}`}
@@ -3122,7 +3254,9 @@ export class TelepathPanel extends LitElement {
         </h3>
         ${signals.length
           ? this.renderSignals(manage, signals, label)
-          : html`<p class="category-drop-hint">${this.t("Drop a signal here to assign it to this category.")}</p>`}
+          : html`<p class="category-drop-hint">
+              ${this.t("Drop a signal here to assign it to this category.")}
+            </p>`}
       </section>`;
     });
   }
@@ -3130,45 +3264,125 @@ export class TelepathPanel extends LitElement {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
     const data = new FormData(form);
-    const signal = this.catalogue.find(item => item.id === data.get("signal_id"));
+    const signal = this.catalogue.find(
+      (item) => item.id === data.get("signal_id"),
+    );
     const hass = this.hass;
-    if (!signal || !hass?.connected || this.debugBusy || this.backupActive) return;
+    if (!signal || !hass?.connected || this.debugBusy || this.backupActive)
+      return;
     const generation = this.generation;
     this.debugBusy = true;
     this.debugMessage = "";
     try {
-      const result = await hass.callWS<{ notifications: Record<string, string> }>({
+      const result = await hass.callWS<{
+        notifications: Record<string, string>;
+      }>({
         type: "telepath/debug/notify",
         recipient_id: data.get("recipient_id"),
         signal_id: signal.id,
         version: signal.version,
-        ...(signal.intensity_min != null ? { intensity: signal.intensity_min } : {}),
+        ...(signal.intensity_min != null
+          ? { intensity: signal.intensity_min }
+          : {}),
       });
       if (generation !== this.generation) return;
       this.debugMessage = Object.entries(result.notifications)
-        .map(([target, status]) => `${target}: ${this.t(status)}`).join(" · ");
+        .map(([target, status]) => `${target}: ${this.t(status)}`)
+        .join(" · ");
     } catch {
       if (generation !== this.generation) return;
-      this.debugMessage = this.t("Test outcome unknown. Check the phone before trying again.");
+      this.debugMessage = this.t(
+        "Test outcome unknown. Check the phone before trying again.",
+      );
     } finally {
       if (generation === this.generation) this.debugBusy = false;
     }
   }
 
+  private async clearHistory() {
+    const hass = this.hass;
+    if (
+      !hass?.connected ||
+      this.historyBusy ||
+      this.backupActive ||
+      !window.confirm(
+        this.t(
+          "Permanently delete all shared exchange history? This cannot be undone.",
+        ),
+      )
+    )
+      return;
+    const generation = this.generation;
+    this.historyBusy = true;
+    this.historyMessage = "";
+    try {
+      await hass.callWS({ type: "telepath/history/clear", confirmed: true });
+      if (generation !== this.generation) return;
+      ++this.statisticsRequest;
+      this.statisticsBusy = false;
+      this.statistics = undefined;
+      this.feedback = {};
+      this.historyMessage = this.t("History deleted.");
+    } catch (error) {
+      if (generation !== this.generation) return;
+      this.historyMessage = this.t(
+        (error as { code?: string })?.code === "busy"
+          ? "A send is in progress. Try again once it has finished."
+          : "Deletion not confirmed. Please try again.",
+      );
+    } finally {
+      this.historyBusy = false;
+    }
+  }
+
   private renderDebug() {
-    return html`<details ?open=${this.debugOpen} @toggle=${(event: Event) => {
-      this.debugOpen = (event.currentTarget as HTMLDetailsElement).open;
-    }}>
+    return html`<details
+      ?open=${this.debugOpen}
+      @toggle=${(event: Event) => {
+        this.debugOpen = (event.currentTarget as HTMLDetailsElement).open;
+      }}
+    >
       <summary>Debug</summary>
-      <p>${this.t("Send a TEST notification without adding it to history. A successful call does not confirm delivery. Scaled signals use their minimum intensity.")}</p>
+      <p>
+        ${this.t(
+          "Send a TEST notification without adding it to history. A successful call does not confirm delivery. Scaled signals use their minimum intensity.",
+        )}
+      </p>
       <form @submit=${this.debugNotify}>
-        <label>${this.t("Recipient")}<select name="recipient_id" required ?disabled=${this.debugBusy}>
-          ${this.participants.map(person => html`<option value=${person.id}>${person.name}</option>`)}
-        </select></label>
-        <label>${this.t("Signal")}<select name="signal_id" required ?disabled=${this.debugBusy}>
-          ${this.catalogue.filter(signal => !signal.archived).map(signal => html`<option value=${signal.id}>${signal.label}</option>`)}
-        </select></label>
-        <button type="submit" ?disabled=${this.debugBusy || this.backupActive || !this.catalogue.some(signal => !signal.archived)}>${this.t("Send test notification")}</button>
+        <label
+          >${this.t("Recipient")}<select
+            name="recipient_id"
+            required
+            ?disabled=${this.debugBusy}
+          >
+            ${this.participants.map(
+              (person) =>
+                html`<option value=${person.id}>${person.name}</option>`,
+            )}
+          </select></label
+        >
+        <label
+          >${this.t("Signal")}<select
+            name="signal_id"
+            required
+            ?disabled=${this.debugBusy}
+          >
+            ${this.catalogue
+              .filter((signal) => !signal.archived)
+              .map(
+                (signal) =>
+                  html`<option value=${signal.id}>${signal.label}</option>`,
+              )}
+          </select></label
+        >
+        <button
+          type="submit"
+          ?disabled=${this.debugBusy ||
+          this.backupActive ||
+          !this.catalogue.some((signal) => !signal.archived)}
+        >
+          ${this.t("Send test notification")}
+        </button>
       </form>
       <p role="status">${this.debugMessage}</p>
     </details>`;
@@ -3200,7 +3414,7 @@ export class TelepathPanel extends LitElement {
         label: this.t("Advanced"),
         path: "M4 7h16 M4 17h16 M9 4v6 M15 14v6",
       },
-    ].filter(tab => this.availableTabs().includes(tab.id));
+    ].filter((tab) => this.availableTabs().includes(tab.id));
     return html` <header>
         <button
           class="menu-button"
@@ -3217,7 +3431,9 @@ export class TelepathPanel extends LitElement {
             class="connection-indicator"
             role="status"
             aria-live="polite"
-            title=${this.busy ? this.t("Connecting to Telepath…") : this.t(this.status)}
+            title=${this.busy
+              ? this.t("Connecting to Telepath…")
+              : this.t(this.status)}
           >
             <span
               class="status-dot"
@@ -3227,7 +3443,9 @@ export class TelepathPanel extends LitElement {
               this.status === "Connected to Telepath."}
             ></span>
             <span class="sr-only"
-              >${this.busy ? this.t("Connecting to Telepath…") : this.t(this.status)}</span
+              >${this.busy
+                ? this.t("Connecting to Telepath…")
+                : this.t(this.status)}</span
             >
           </div>
           <button
@@ -3252,7 +3470,11 @@ export class TelepathPanel extends LitElement {
           ? html`<div class="empty-state" role="status">
               <ha-icon icon="mdi:message-outline" aria-hidden="true"></ha-icon>
               <h2>Telepath</h2>
-              <p>${this.busy ? this.t("Connecting to Telepath…") : this.t(this.status)}</p>
+              <p>
+                ${this.busy
+                  ? this.t("Connecting to Telepath…")
+                  : this.t(this.status)}
+              </p>
             </div>`
           : ""}
         ${this.authorized
@@ -3275,13 +3497,23 @@ export class TelepathPanel extends LitElement {
                     >
                       <h3 id="favorites-heading">
                         <ha-icon icon="mdi:star" aria-hidden="true"></ha-icon
-                        >${this.t("Favorites")}<span class="section-count">${favorites.length}</span>
+                        >${this.t("Favorites")}<span class="section-count"
+                          >${favorites.length}</span
+                        >
                       </h3>
-                      ${this.renderSignals(false, favorites, this.t("Favorite signals"))}
+                      ${this.renderSignals(
+                        false,
+                        favorites,
+                        this.t("Favorite signals"),
+                      )}
                     </section>`
                   : ""}
                 ${this.renderCategorySections()}
-                <p class="notice">${this.t("A successful call does not guarantee delivery or reading.")}</p>
+                <p class="notice">
+                  ${this.t(
+                    "A successful call does not guarantee delivery or reading.",
+                  )}
+                </p>
               </section>
               <section
                 role="tabpanel"
@@ -3294,14 +3526,19 @@ export class TelepathPanel extends LitElement {
                   <div>
                     <span class="eyebrow">${this.t("Your own words")}</span>
                     <h2>${this.t("The shared catalogue")}</h2>
-                    <p>${this.t("Create your signals and arrange their display order.")}</p>
+                    <p>
+                      ${this.t(
+                        "Create your signals and arrange their display order.",
+                      )}
+                    </p>
                   </div>
                   <div class="catalogue-toolbar">
                     <button
                       @click=${() => {
                         this.categoriesOpen = true;
                       }}
-                    >${this.t("Manage categories")}</button
+                    >
+                      ${this.t("Manage categories")}</button
                     ><button
                       class="primary"
                       ?disabled=${this.saving || this.backupActive}
@@ -3309,20 +3546,30 @@ export class TelepathPanel extends LitElement {
                         this.editing = null;
                         this.editorMessage = "";
                       }}
-                    >${this.t("Create a signal")}</button>
+                    >
+                      ${this.t("Create a signal")}
+                    </button>
                   </div>
                 </div>
-                <p class="notice">${this.t("Stars mark your personal favorites in Send.")}</p>
+                <p class="notice">
+                  ${this.t("Stars mark your personal favorites in Send.")}
+                </p>
                 <p role="status">${this.t(this.preferencesMessage)}</p>
 
-                <p role="status" aria-live="polite">${this.t(this.editorMessage)}</p>
+                <p role="status" aria-live="polite">
+                  ${this.t(this.editorMessage)}
+                </p>
                 ${this.renderCategorySections(true)}
                 <details>
                   <summary>
                     ${this.t("Archived signals ·")}
                     ${this.catalogue.filter((signal) => signal.archived).length}
                   </summary>
-                  <p>${this.t("Restoring makes the signal available for new sends and preserves its history.")}</p>
+                  <p>
+                    ${this.t(
+                      "Restoring makes the signal available for new sends and preserves its history.",
+                    )}
+                  </p>
                   ${this.catalogue
                     .filter((signal) => signal.archived)
                     .map(
@@ -3331,7 +3578,8 @@ export class TelepathPanel extends LitElement {
                           <h3>${signal.label}</h3>
                           <p class="preview">${signal.message}</p>
                           <small
-                            >${signal.category_label ?? this.t("Uncategorized")}</small
+                            >${signal.category_label ??
+                            this.t("Uncategorized")}</small
                           >
                           <button
                             ?disabled=${this.saving || this.backupActive}
@@ -3341,7 +3589,9 @@ export class TelepathPanel extends LitElement {
                                 version: signal.version,
                                 restore: true,
                               })}
-                          >${this.t("Restore")}</button>
+                          >
+                            ${this.t("Restore")}
+                          </button>
                         </article>`,
                     )}
                 </details>
@@ -3360,10 +3610,35 @@ export class TelepathPanel extends LitElement {
                 </div>
                 ${this.renderStatistics()}
               </section>
-              <section role="tabpanel" tabindex="0" id="panel-advanced"
-                aria-labelledby="tab-advanced" ?hidden=${this.activeTab !== "advanced"}>
+              <section
+                role="tabpanel"
+                tabindex="0"
+                id="panel-advanced"
+                aria-labelledby="tab-advanced"
+                ?hidden=${this.activeTab !== "advanced"}
+              >
                 <div class="page-heading"><h2>${this.t("Advanced")}</h2></div>
                 ${this.renderDebug()}
+                ${this.hass?.user.is_admin
+                  ? html`<section>
+                      <h3>${this.t("History")}</h3>
+                      <p>
+                        ${this.t(
+                          "Permanently deletes exchange history for both participants. Signals, categories and preferences are preserved.",
+                        )}
+                      </p>
+                      <button
+                        class="clear-history"
+                        ?disabled=${this.historyBusy ||
+                        this.backupActive ||
+                        !this.hass?.connected}
+                        @click=${this.clearHistory}
+                      >
+                        ${this.t("Delete all history")}
+                      </button>
+                      <p role="status">${this.historyMessage}</p>
+                    </section>`
+                  : ""}
               </section>
             `
           : ""}

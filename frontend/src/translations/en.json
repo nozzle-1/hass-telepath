@@ -160,5 +160,12 @@
   "called": "called",
   "failed": "failed",
   "timeout": "timeout",
-  "Advanced": "Advanced"
+  "Advanced": "Advanced",
+  "History": "History",
+  "Delete all history": "Delete all history",
+  "Permanently delete all shared exchange history? This cannot be undone.": "Permanently delete all shared exchange history? This cannot be undone.",
+  "Permanently deletes exchange history for both participants. Signals, categories and preferences are preserved.": "Permanently deletes exchange history for both participants. Signals, categories and preferences are preserved.",
+  "History deleted.": "History deleted.",
+  "A send is in progress. Try again once it has finished.": "A send is in progress. Try again once it has finished.",
+  "Deletion not confirmed. Please try again.": "Deletion not confirmed. Please try again."
 }

@@ -260,6 +260,14 @@ class Repository:
                            [(instance_id, target) for target in targets])
         await self.storage.run(write, write=True)
 
+    async def clear_history(self):
+        """Erase exchanges atomically, preserving catalogue and preferences."""
+        def write(db):
+            db.execute("DELETE FROM notification_attempts")
+            db.execute("DELETE FROM events")
+            db.execute("DELETE FROM pulse_commands")
+        await self.storage.run(write, write=True)
+
     async def record_attempts(self, instance_id, attempts):
         def write(db):
             db.executemany("UPDATE notification_attempts SET status=? WHERE instance_id=? AND target=?",

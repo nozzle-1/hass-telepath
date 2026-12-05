@@ -82,6 +82,23 @@ class Communication:
         task.add_done_callback(self._observe)
         return await asyncio.shield(task)
 
+    async def clear_history(self):
+        async def clear():
+            async with self._admission:
+                if not self.accepting:
+                    raise StorageUnavailable("communication stopped")
+                # Refuse while an admitted send could still repopulate history.
+                if any(item.task is not None and not item.task.done()
+                       for item in self.commands.values()):
+                    raise AdmissionFull("send in progress")
+                await self.repository.clear_history()
+                self.commands.clear()
+        task = asyncio.create_task(clear(), name="telepath-clear-history")
+        self._edits.add(task)
+        task.add_done_callback(self._edits.discard)
+        task.add_done_callback(self._observe)
+        await asyncio.shield(task)
+
     async def debug_notify(self, actor, *, recipient_id, signal_id, version, intensity=None):
         """Test configured notification routes without creating an emission."""
         actor = await self.authorization.require(actor.user_id, Operation.DEBUG_NOTIFY)

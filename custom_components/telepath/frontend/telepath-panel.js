@@ -1,4 +1,4 @@
-import { t as Q, l as ot } from "./localize-DD53MLN-.js";
+import { t as Q, l as ot } from "./localize-CgcmLAp3.js";
 const M = globalThis, U = M.ShadowRoot && (M.ShadyCSS === void 0 || M.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, B = /* @__PURE__ */ Symbol(), I = /* @__PURE__ */ new WeakMap();
 let tt = class {
   constructor(t, e, i) {
@@ -18,14 +18,14 @@ let tt = class {
     return this.cssText;
   }
 };
-const dt = (n) => new tt(typeof n == "string" ? n : n + "", void 0, B), et = (n, ...t) => {
+const ht = (n) => new tt(typeof n == "string" ? n : n + "", void 0, B), et = (n, ...t) => {
   const e = n.length === 1 ? n[0] : t.reduce((i, s, a) => i + ((r) => {
     if (r._$cssResult$ === !0) return r.cssText;
     if (typeof r == "number") return r;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + r + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(s) + n[a + 1], n[0]);
   return new tt(e, n, B);
-}, ht = (n, t) => {
+}, dt = (n, t) => {
   if (U) n.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
     const i = document.createElement("style"), s = M.litNonce;
@@ -34,12 +34,12 @@ const dt = (n) => new tt(typeof n == "string" ? n : n + "", void 0, B), et = (n,
 }, L = U ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const i of t.cssRules) e += i.cssText;
-  return dt(e);
+  return ht(e);
 })(n) : n;
-const { is: ct, defineProperty: lt, getOwnPropertyDescriptor: pt, getOwnPropertyNames: gt, getOwnPropertySymbols: ut, getPrototypeOf: vt } = Object, R = globalThis, F = R.trustedTypes, mt = F ? F.emptyScript : "", bt = R.reactiveElementPolyfillSupport, A = (n, t) => n, H = { toAttribute(n, t) {
+const { is: ct, defineProperty: lt, getOwnPropertyDescriptor: pt, getOwnPropertyNames: gt, getOwnPropertySymbols: ut, getPrototypeOf: mt } = Object, R = globalThis, F = R.trustedTypes, vt = F ? F.emptyScript : "", bt = R.reactiveElementPolyfillSupport, A = (n, t) => n, H = { toAttribute(n, t) {
   switch (t) {
     case Boolean:
-      n = n ? mt : null;
+      n = n ? vt : null;
       break;
     case Object:
     case Array:
@@ -86,8 +86,8 @@ let x = class extends HTMLElement {
       this[e] = r;
     } };
     return { get: s, set(r) {
-      const d = s?.call(this);
-      a?.call(this, r), this.requestUpdate(t, d, i);
+      const h = s?.call(this);
+      a?.call(this, r), this.requestUpdate(t, h, i);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(t) {
@@ -95,7 +95,7 @@ let x = class extends HTMLElement {
   }
   static _$Ei() {
     if (this.hasOwnProperty(A("elementProperties"))) return;
-    const t = vt(this);
+    const t = mt(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
@@ -147,7 +147,7 @@ let x = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return ht(t, this.constructor.elementStyles), t;
+    return dt(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((t) => t.hostConnected?.());
@@ -172,8 +172,8 @@ let x = class extends HTMLElement {
     if (s !== void 0 && this._$Em !== s) {
       const a = i.getPropertyOptions(s), r = typeof a.converter == "function" ? { fromAttribute: a.converter } : a.converter?.fromAttribute !== void 0 ? a.converter : H;
       this._$Em = s;
-      const d = r.fromAttribute(e, a.type);
-      this[s] = d ?? this._$Ej?.get(s) ?? d, this._$Em = null;
+      const h = r.fromAttribute(e, a.type);
+      this[s] = h ?? this._$Ej?.get(s) ?? h, this._$Em = null;
     }
   }
   requestUpdate(t, e, i, s = !1, a) {
@@ -209,8 +209,8 @@ let x = class extends HTMLElement {
       }
       const i = this.constructor.elementProperties;
       if (i.size > 0) for (const [s, a] of i) {
-        const { wrapped: r } = a, d = this[s];
-        r !== !0 || this._$AL.has(s) || d === void 0 || this.C(s, void 0, a, d);
+        const { wrapped: r } = a, h = this[s];
+        r !== !0 || this._$AL.has(s) || h === void 0 || this.C(s, void 0, a, h);
       }
     }
     let t = !1;
@@ -248,22 +248,22 @@ let x = class extends HTMLElement {
   }
 };
 x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[A("elementProperties")] = /* @__PURE__ */ new Map(), x[A("finalized")] = /* @__PURE__ */ new Map(), bt?.({ ReactiveElement: x }), (R.reactiveElementVersions ??= []).push("2.1.2");
-const N = globalThis, W = (n) => n, P = N.trustedTypes, Y = P ? P.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, st = "$lit$", m = `lit$${Math.random().toFixed(9).slice(2)}$`, at = "?" + m, ft = `<${at}>`, y = document, z = () => y.createComment(""), S = (n) => n === null || typeof n != "object" && typeof n != "function", j = Array.isArray, yt = (n) => j(n) || typeof n?.[Symbol.iterator] == "function", O = `[ 	
+const N = globalThis, W = (n) => n, P = N.trustedTypes, Y = P ? P.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, st = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, at = "?" + v, ft = `<${at}>`, y = document, z = () => y.createComment(""), S = (n) => n === null || typeof n != "object" && typeof n != "function", q = Array.isArray, yt = (n) => q(n) || typeof n?.[Symbol.iterator] == "function", O = `[ 	
 \f\r]`, k = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, X = /-->/g, K = />/g, b = RegExp(`>|${O}(?:([^\\s"'>=/]+)(${O}*=${O}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Z = /'/g, J = /"/g, rt = /^(?:script|style|textarea|title)$/i, xt = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), h = xt(1), w = /* @__PURE__ */ Symbol.for("lit-noChange"), g = /* @__PURE__ */ Symbol.for("lit-nothing"), G = /* @__PURE__ */ new WeakMap(), f = y.createTreeWalker(y, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Z = /'/g, J = /"/g, rt = /^(?:script|style|textarea|title)$/i, xt = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), d = xt(1), w = /* @__PURE__ */ Symbol.for("lit-noChange"), g = /* @__PURE__ */ Symbol.for("lit-nothing"), G = /* @__PURE__ */ new WeakMap(), f = y.createTreeWalker(y, 129);
 function nt(n, t) {
-  if (!j(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  if (!q(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Y !== void 0 ? Y.createHTML(t) : t;
 }
 const $t = (n, t) => {
   const e = n.length - 1, i = [];
   let s, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", r = k;
-  for (let d = 0; d < e; d++) {
-    const o = n[d];
+  for (let h = 0; h < e; h++) {
+    const o = n[h];
     let c, p, l = -1, u = 0;
     for (; u < o.length && (r.lastIndex = u, p = r.exec(o), p !== null); ) u = r.lastIndex, r === k ? p[1] === "!--" ? r = X : p[1] !== void 0 ? r = K : p[2] !== void 0 ? (rt.test(p[2]) && (s = RegExp("</" + p[2], "g")), r = b) : p[3] !== void 0 && (r = b) : r === b ? p[0] === ">" ? (r = s ?? k, l = -1) : p[1] === void 0 ? l = -2 : (l = r.lastIndex - p[2].length, c = p[1], r = p[3] === void 0 ? b : p[3] === '"' ? J : Z) : r === J || r === Z ? r = b : r === X || r === K ? r = k : (r = b, s = void 0);
-    const v = r === b && n[d + 1].startsWith("/>") ? " " : "";
-    a += r === k ? o + ft : l >= 0 ? (i.push(c), o.slice(0, l) + st + o.slice(l) + m + v) : o + m + (l === -2 ? d : v);
+    const m = r === b && n[h + 1].startsWith("/>") ? " " : "";
+    a += r === k ? o + ft : l >= 0 ? (i.push(c), o.slice(0, l) + st + o.slice(l) + v + m) : o + v + (l === -2 ? h : m);
   }
   return [nt(n, a + (n[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), i];
 };
@@ -272,29 +272,29 @@ class E {
     let s;
     this.parts = [];
     let a = 0, r = 0;
-    const d = t.length - 1, o = this.parts, [c, p] = $t(t, e);
+    const h = t.length - 1, o = this.parts, [c, p] = $t(t, e);
     if (this.el = E.createElement(c, i), f.currentNode = this.el.content, e === 2 || e === 3) {
       const l = this.el.content.firstChild;
       l.replaceWith(...l.childNodes);
     }
-    for (; (s = f.nextNode()) !== null && o.length < d; ) {
+    for (; (s = f.nextNode()) !== null && o.length < h; ) {
       if (s.nodeType === 1) {
         if (s.hasAttributes()) for (const l of s.getAttributeNames()) if (l.endsWith(st)) {
-          const u = p[r++], v = s.getAttribute(l).split(m), T = /([.?@])?(.*)/.exec(u);
-          o.push({ type: 1, index: a, name: T[2], strings: v, ctor: T[1] === "." ? _t : T[1] === "?" ? kt : T[1] === "@" ? At : D }), s.removeAttribute(l);
-        } else l.startsWith(m) && (o.push({ type: 6, index: a }), s.removeAttribute(l));
+          const u = p[r++], m = s.getAttribute(l).split(v), T = /([.?@])?(.*)/.exec(u);
+          o.push({ type: 1, index: a, name: T[2], strings: m, ctor: T[1] === "." ? _t : T[1] === "?" ? kt : T[1] === "@" ? At : D }), s.removeAttribute(l);
+        } else l.startsWith(v) && (o.push({ type: 6, index: a }), s.removeAttribute(l));
         if (rt.test(s.tagName)) {
-          const l = s.textContent.split(m), u = l.length - 1;
+          const l = s.textContent.split(v), u = l.length - 1;
           if (u > 0) {
             s.textContent = P ? P.emptyScript : "";
-            for (let v = 0; v < u; v++) s.append(l[v], z()), f.nextNode(), o.push({ type: 2, index: ++a });
+            for (let m = 0; m < u; m++) s.append(l[m], z()), f.nextNode(), o.push({ type: 2, index: ++a });
             s.append(l[u], z());
           }
         }
       } else if (s.nodeType === 8) if (s.data === at) o.push({ type: 2, index: a });
       else {
         let l = -1;
-        for (; (l = s.data.indexOf(m, l + 1)) !== -1; ) o.push({ type: 7, index: a }), l += m.length - 1;
+        for (; (l = s.data.indexOf(v, l + 1)) !== -1; ) o.push({ type: 7, index: a }), l += v.length - 1;
       }
       a++;
     }
@@ -323,11 +323,11 @@ class wt {
   u(t) {
     const { el: { content: e }, parts: i } = this._$AD, s = (t?.creationScope ?? y).importNode(e, !0);
     f.currentNode = s;
-    let a = f.nextNode(), r = 0, d = 0, o = i[0];
+    let a = f.nextNode(), r = 0, h = 0, o = i[0];
     for (; o !== void 0; ) {
       if (r === o.index) {
         let c;
-        o.type === 2 ? c = new C(a, a.nextSibling, this, t) : o.type === 1 ? c = new o.ctor(a, o.name, o.strings, this, t) : o.type === 6 && (c = new zt(a, this, t)), this._$AV.push(c), o = i[++d];
+        o.type === 2 ? c = new C(a, a.nextSibling, this, t) : o.type === 1 ? c = new o.ctor(a, o.name, o.strings, this, t) : o.type === 6 && (c = new zt(a, this, t)), this._$AV.push(c), o = i[++h];
       }
       r !== o?.index && (a = f.nextNode(), r++);
     }
@@ -381,7 +381,7 @@ class C {
     return e === void 0 && G.set(t.strings, e = new E(t)), e;
   }
   k(t) {
-    j(this._$AH) || (this._$AH = [], this._$AR());
+    q(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let i, s = 0;
     for (const a of t) s === e.length ? e.push(i = new C(this.O(z()), this.O(z()), this, this.options)) : i = e[s], i._$AI(a), s++;
@@ -412,9 +412,9 @@ class D {
     let r = !1;
     if (a === void 0) t = _(this, t, e, 0), r = !S(t) || t !== this._$AH && t !== w, r && (this._$AH = t);
     else {
-      const d = t;
+      const h = t;
       let o, c;
-      for (t = a[0], o = 0; o < a.length - 1; o++) c = _(this, d[i + o], e, o), c === w && (c = this._$AH[o]), r ||= !S(c) || c !== this._$AH[o], c === g ? t = g : t !== g && (t += (c ?? "") + a[o + 1]), this._$AH[o] = c;
+      for (t = a[0], o = 0; o < a.length - 1; o++) c = _(this, h[i + o], e, o), c === w && (c = this._$AH[o]), r ||= !S(c) || c !== this._$AH[o], c === g ? t = g : t !== g && (t += (c ?? "") + a[o + 1]), this._$AH[o] = c;
     }
     r && !s && this.j(t);
   }
@@ -473,7 +473,7 @@ const Et = (n, t, e) => {
   }
   return s._$AI(n), s;
 };
-const q = globalThis;
+const j = globalThis;
 class $ extends x {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
@@ -496,10 +496,10 @@ class $ extends x {
     return w;
   }
 }
-$._$litElement$ = !0, $.finalized = !0, q.litElementHydrateSupport?.({ LitElement: $ });
-const Ct = q.litElementPolyfillSupport;
+$._$litElement$ = !0, $.finalized = !0, j.litElementHydrateSupport?.({ LitElement: $ });
+const Ct = j.litElementPolyfillSupport;
 Ct?.({ LitElement: $ });
-(q.litElementVersions ??= []).push("4.2.2");
+(j.litElementVersions ??= []).push("4.2.2");
 class Tt extends $ {
   constructor() {
     super(...arguments), this.language = "en", this.error = "", this.loading = !0, this.charts = [], this.revision = 0;
@@ -539,7 +539,7 @@ class Tt extends $ {
     if (this.dispose(), !!this.data) {
       this.loading = !0, this.error = "";
       try {
-        const { renderCharts: e } = await import("./statistics-engine-CDDdsaoO.js");
+        const { renderCharts: e } = await import("./statistics-engine-Bz8ue3bL.js");
         if (!this.isConnected || t !== this.revision) return;
         const i = Array.from(this.shadowRoot.querySelectorAll(".chart")), s = () => {
           if (!(!this.isConnected || t !== this.revision) && !i.some((a) => a.getBoundingClientRect().width <= 0))
@@ -558,8 +558,8 @@ class Tt extends $ {
     }
   }
   render() {
-    return h`<p role="status">${this.t(this.error) || (this.loading ? this.t("Loading charts…") : "")}</p>
-      ${this.error ? h`<button @click=${() => this.draw()}>${this.t("Retry charts")}</button>` : ""}
+    return d`<p role="status">${this.t(this.error) || (this.loading ? this.t("Loading charts…") : "")}</p>
+      ${this.error ? d`<button @click=${() => this.draw()}>${this.t("Retry charts")}</button>` : ""}
       <section><h3>${this.t("Emissions over time")}</h3><p>${this.t("Drag the slider to zoom into the period.")}</p><div class="chart" data-chart="daily" role="img" aria-label=${this.t("Daily emissions, values in the table below")}></div></section>
       <section><h3>${this.t("Most frequent signals")}</h3><div class="chart" data-chart="ranking" role="img" aria-label=${this.t("Ranking by historical definition, values in the table below")}></div></section>
       <section><h3>${this.t("Weekly rhythm")}</h3><p>${this.t("Local hours; repeated hours are added together.")}</p><div class="chart" data-chart="heatmap" role="img" aria-label=${this.t("Heatmap by day and hour, values in the table below")}></div></section>`;
@@ -577,7 +577,7 @@ function Mt() {
 }
 class Pt extends $ {
   constructor() {
-    super(...arguments), this.debugOpen = !1, this.debugBusy = !1, this.debugMessage = "", this.canSend = !0, this.participants = [], this.activeTab = "send", this.statisticsMessage = "", this.statisticsBusy = !1, this.statisticsRequest = 0, this.categoriesOpen = !1, this.saving = !1, this.dragTouchMove = {
+    super(...arguments), this.historyBusy = !1, this.historyMessage = "", this.debugOpen = !1, this.debugBusy = !1, this.debugMessage = "", this.canSend = !0, this.participants = [], this.activeTab = "send", this.statisticsMessage = "", this.statisticsBusy = !1, this.statisticsRequest = 0, this.categoriesOpen = !1, this.saving = !1, this.dragTouchMove = {
       passive: !1,
       handleEvent: (t) => {
         this.drag && t.preventDefault();
@@ -603,6 +603,8 @@ class Pt extends $ {
   }
   static {
     this.properties = {
+      historyBusy: { state: !0 },
+      historyMessage: { state: !0 },
       debugOpen: { state: !0 },
       debugBusy: { state: !0 },
       debugMessage: { state: !0 },
@@ -2046,15 +2048,15 @@ class Pt extends $ {
       }
     };
     try {
-      const d = await i.callWS({
+      const h = await i.callWS({
         type: "telepath/send",
         ...a
       });
       if (r !== this.generation) return;
-      this.showResult(t.id, a, d), this.intensities = { ...this.intensities, [t.id]: void 0 };
-    } catch (d) {
+      this.showResult(t.id, a, h), this.intensities = { ...this.intensities, [t.id]: void 0 };
+    } catch (h) {
       if (r !== this.generation) return;
-      const o = d?.code, c = [
+      const o = h?.code, c = [
         "unauthorized",
         "invalid_signal",
         "conflict",
@@ -2080,15 +2082,15 @@ class Pt extends $ {
   showResult(t, e, i) {
     const s = Object.values(i.notifications), a = s.filter((c) => c === "called").length, r = s.filter(
       (c) => c === "unknown" || c === "timeout"
-    ).length, d = i.persistence === "persisted" ? this.t("Signal saved.") : this.t("History pending: it may be lost in a failure."), o = i.error ? this.t("Unable to complete the send.") : `${this.t("{called}/{total} notification call(s) succeeded.", { called: a, total: s.length })}${r ? this.t(" Some outcomes are unknown.") : ""}`;
-    this.showSendToast(`${d} ${o}`), this.feedback = {
+    ).length, h = i.persistence === "persisted" ? this.t("Signal saved.") : this.t("History pending: it may be lost in a failure."), o = i.error ? this.t("Unable to complete the send.") : `${this.t("{called}/{total} notification call(s) succeeded.", { called: a, total: s.length })}${r ? this.t(" Some outcomes are unknown.") : ""}`;
+    this.showSendToast(`${h} ${o}`), this.feedback = {
       ...this.feedback,
       [t]: {
         command: e,
         busy: !1,
         uncertain: !1,
         result: i,
-        message: `${d} ${o}`
+        message: `${h} ${o}`
       }
     };
   }
@@ -2169,7 +2171,7 @@ class Pt extends $ {
     }
   }
   renderIconPicker(t) {
-    return h`<ha-icon-picker
+    return d`<ha-icon-picker
       name="icon"
       label=${this.t("Icon")}
       required
@@ -2182,7 +2184,7 @@ class Pt extends $ {
     ></ha-icon-picker>`;
   }
   renderSelect(t, e, i, s, a) {
-    return h`<ha-select
+    return d`<ha-select
       name=${t}
       .label=${e}
       .value=${i || "__none__"}
@@ -2266,15 +2268,15 @@ class Pt extends $ {
       "#panel-catalogue .signal-section[data-category]"
     ), a = s?.dataset.category, r = a === "" || this.categories.some((o) => o.id === a && !o.archived) || a === (this.drag.source.category_id ?? "");
     this.dropCategory = r ? a : void 0;
-    const d = s ? i?.closest("article[data-signal]")?.dataset.signal : void 0;
-    this.dropTarget = d !== this.drag.source.id ? d : void 0;
+    const h = s ? i?.closest("article[data-signal]")?.dataset.signal : void 0;
+    this.dropTarget = h !== this.drag.source.id ? h : void 0;
   }
   finishDrag(t, e = !1) {
     this.pendingDrag?.pointer === t.pointerId && this.cancelPendingDrag();
     const i = this.drag;
     if (!i || i.pointer !== t.pointerId) return;
     const s = i.catalogue.find(
-      (d) => d.id === this.dropTarget
+      (h) => h.id === this.dropTarget
     ), a = this.dropCategory;
     if (this.cancelPendingDrag(), this.drag = void 0, this.dropTarget = void 0, this.dropCategory = void 0, e || a === void 0 || i.generation !== this.generation || this.backupActive)
       return;
@@ -2349,7 +2351,7 @@ class Pt extends $ {
     this.saving || (this.editing = void 0, this.categoryEditing = void 0, this.editorMessage = "");
   }
   renderCategories() {
-    return !this.categoriesOpen || this.categoryEditing !== void 0 ? "" : h`<dialog
+    return !this.categoriesOpen || this.categoryEditing !== void 0 ? "" : d`<dialog
       class="categories"
       aria-labelledby="categories-dialog-title"
       @cancel=${(t) => {
@@ -2377,7 +2379,7 @@ class Pt extends $ {
         >${this.t("Add a category")}</button>
         <div class="category-list">
           ${this.categories.map(
-      (t) => h`<div class="category-row">
+      (t) => d`<div class="category-row">
                 <ha-icon
                   .icon=${t.icon ?? "mdi:folder-outline"}
                   aria-hidden="true"
@@ -2403,7 +2405,7 @@ class Pt extends $ {
   renderCategoryEditor() {
     if (this.categoryEditing === void 0) return "";
     const t = this.categoryEditing;
-    return h`<dialog
+    return d`<dialog
       aria-labelledby="category-dialog-title"
       @cancel=${(e) => {
       e.preventDefault(), this.closeEditor();
@@ -2438,7 +2440,7 @@ class Pt extends $ {
         <p class="preview">${this.t("Archiving preserves associated signals and their history.")}</p>
         <p role="status">${this.t(this.editorMessage)}</p>
         <div class="dialog-actions">
-          ${t ? h`<button
+          ${t ? d`<button
                 type="submit"
                 name="toggle-archive"
                 ?disabled=${this.saving || this.backupActive}
@@ -2458,7 +2460,7 @@ class Pt extends $ {
     </dialog>`;
   }
   renderDescription(t) {
-    return customElements.get("ha-textarea") ? h`<ha-textarea
+    return customElements.get("ha-textarea") ? d`<ha-textarea
         label=${this.t("Description / notification message")}
         name="message"
         required
@@ -2466,7 +2468,7 @@ class Pt extends $ {
         rows="2"
         resize="auto"
         .value=${t?.message ?? ""}
-      ></ha-textarea>` : h`<label class="description-field"
+      ></ha-textarea>` : d`<label class="description-field"
       ><span>${this.t("Description / notification message")}</span>
       <textarea
         name="message"
@@ -2480,7 +2482,7 @@ class Pt extends $ {
   renderEditor() {
     if (this.editing === void 0) return "";
     const t = this.editing;
-    return h`<dialog
+    return d`<dialog
       aria-labelledby="signal-dialog-title"
       @cancel=${(e) => {
       e.preventDefault(), this.closeEditor();
@@ -2537,7 +2539,7 @@ class Pt extends $ {
         <p class="preview">${this.t("The name, icon and message appear on the button and in the notification. Past emissions keep their original definition.")}</p>
         <p role="status">${this.t(this.editorMessage)}</p>
         <div class="dialog-actions">
-          ${t ? h`<button
+          ${t ? d`<button
                 class="archive-action"
                 type="button"
                 ?disabled=${this.saving || this.backupActive}
@@ -2572,18 +2574,18 @@ class Pt extends $ {
     const e = this.formValues(t), i = Number(e.get("days")), s = Math.floor(Date.now() / 1e3) + 1, a = this.generation, r = ++this.statisticsRequest;
     this.statistics = void 0, this.statisticsBusy = !0, this.statisticsMessage = "";
     try {
-      const d = await this.hass.callWS({
+      const h = await this.hass.callWS({
         type: "telepath/statistics",
         start: Math.max(0, s - i * 86400),
         end: s,
         direction: e.get("direction"),
         ...e.get("category_id") === "all" ? {} : { category_id: e.get("category_id") || null }
       });
-      a === this.generation && r === this.statisticsRequest && (this.statistics = d);
-    } catch (d) {
+      a === this.generation && r === this.statisticsRequest && (this.statistics = h);
+    } catch (h) {
       if (a !== this.generation || r !== this.statisticsRequest)
         return;
-      const o = d?.code;
+      const o = h?.code;
       this.statisticsMessage = o === "statistics_limit" ? "More than 10,000 emissions: select a shorter period." : "Statistics unavailable. Please try again.", o === "unauthorized" && (this.debugOpen = !1, this.debugBusy = !1, this.debugMessage = "", this.participants = [], this.authorized = !1, this.catalogue = [], this.categories = [], this.preferences = {
         favorites: [],
         send_category: "all",
@@ -2595,7 +2597,7 @@ class Pt extends $ {
   }
   renderStatistics() {
     const t = this.statistics;
-    return h`<div class="statistics-content">
+    return d`<div class="statistics-content">
       <form class="statistics" @submit=${(e) => e.preventDefault()}>
         ${this.renderSelect(
       "days",
@@ -2630,7 +2632,7 @@ class Pt extends $ {
       <p role="status">
         ${this.statisticsBusy ? this.t("Loading…") : this.t(this.statisticsMessage)}
       </p>
-      ${t ? h`<div class="metrics">
+      ${t ? d`<div class="metrics">
               <article>
                 <span>${this.t("Total emissions")}</span><strong>${t.total}</strong>
               </article>
@@ -2644,8 +2646,8 @@ class Pt extends $ {
             <p class="notice">
               ${this.t("{total} recorded emission(s): {sent} sent, {received} received. Time zone: {zone}. Notifications and unpersisted emissions are not counted.", { total: t.total, sent: t.sent, received: t.received, zone: t.time_zone })}
             </p>
-            ${t.total === 0 ? h`<p>${this.t("No emissions recorded for these filters.")}</p>` : ""}
-            ${this.activeTab === "statistics" ? h`<telepath-statistics-charts
+            ${t.total === 0 ? d`<p>${this.t("No emissions recorded for these filters.")}</p>` : ""}
+            ${this.activeTab === "statistics" ? d`<telepath-statistics-charts
                   .data=${t}
                   .theme=${this.hass?.themes}
                   .language=${this.language}
@@ -2671,7 +2673,7 @@ class Pt extends $ {
                   </thead>
                   <tbody>
                     ${t.signals.map(
-      (e) => h`<tr>
+      (e) => d`<tr>
                           <th scope="row">
                             ${e.label} (v${e.version})<br /><small
                               >${e.category_label ?? this.t("Uncategorized")}</small
@@ -2706,7 +2708,7 @@ class Pt extends $ {
                   </thead>
                   <tbody>
                     ${t.daily.map(
-      (e) => h`<tr>
+      (e) => d`<tr>
                           <th scope="row">${e.date}</th>
                           <td>${e.count}</td>
                           <td>
@@ -2744,7 +2746,7 @@ class Pt extends $ {
                       <th>${this.t("Day")}</th>
                       ${Array.from(
       { length: 24 },
-      (e, i) => h`<th scope="col">${i} h</th>`
+      (e, i) => d`<th scope="col">${i} h</th>`
     )}
                     </tr>
                   </thead>
@@ -2758,10 +2760,10 @@ class Pt extends $ {
       this.t("Saturday"),
       this.t("Sunday")
     ].map(
-      (e, i) => h`<tr>
+      (e, i) => d`<tr>
                           <th scope="row">${e}</th>
                           ${(t.heatmap ?? []).filter((s) => s.weekday === i + 1).map(
-        (s) => h`<td
+        (s) => d`<td
                                   style=${`background-color: color-mix(in srgb, var(--primary-color, #6750a4) ${Math.round(s.count / Math.max(1, ...(t.heatmap ?? []).map((a) => a.count)) * 55)}%, transparent)`}
                                 >
                                   ${s.count}
@@ -2793,7 +2795,7 @@ class Pt extends $ {
                   </thead>
                   <tbody>
                     ${(t.timeline ?? []).slice(-200).map(
-      (e) => h`<tr>
+      (e) => d`<tr>
                           <td>${e.local_time}</td>
                           <th scope="row">
                             ${e.label} (v${e.version})
@@ -2864,12 +2866,12 @@ class Pt extends $ {
     return `--intensity-color: ${this.intensityColor(this.intensities[t.id] ?? 0)}; --intensity-gradient: linear-gradient(to right, ${i.join(", ")});`;
   }
   renderSignals(t, e, i = this.t("Pulse signals")) {
-    return h`
+    return d`
       <section class="signals" aria-label=${i}>
         ${(e ?? this.catalogue.filter((s) => !s.archived)).map(
       (s) => {
         const a = this.feedback[s.id];
-        return h`<article
+        return d`<article
               data-signal=${s.id}
               class=${t ? `catalogue-card ${this.dropTarget === s.id ? "drop-target" : ""} ${this.drag?.source.id === s.id ? "dragging" : ""}` : "send-card"}
               @pointerdown=${(r) => {
@@ -2884,7 +2886,7 @@ class Pt extends $ {
           t && r.preventDefault();
         }}
             >
-              ${t ? h`<div class="catalogue-card-header">
+              ${t ? d`<div class="catalogue-card-header">
                     <div class="signal-heading">
                       <ha-icon .icon=${s.icon}></ha-icon>
                       <h3 class="signal-title">${s.label}</h3>
@@ -2923,10 +2925,10 @@ class Pt extends $ {
                       ><span class="sr-only">${this.t("Edit")}</span>
                     </button>
                     <p class="preview">${s.message}</p>
-                    ${s.intensity_min != null && s.intensity_max != null ? h`<p class="catalogue-intensity">
+                    ${s.intensity_min != null && s.intensity_max != null ? d`<p class="catalogue-intensity">
                           ${this.t("Intensity: {min} to {max}", { min: s.intensity_min, max: s.intensity_max })}
                         </p>` : ""}
-                  </div>` : h`<div class="send-row">
+                  </div>` : d`<div class="send-row">
                     <ha-icon .icon=${s.icon} aria-hidden="true"></ha-icon
                     ><span class="send-label">${s.label}</span
                     ><button
@@ -2939,7 +2941,7 @@ class Pt extends $ {
                       <ha-icon icon="mdi:send" aria-hidden="true"></ha-icon>
                     </button>
                   </div>`}
-              ${!t && s.intensity_min != null && s.intensity_max != null ? h` <label
+              ${!t && s.intensity_min != null && s.intensity_max != null ? d` <label
                     class="send-intensity"
                     style=${this.intensityStyle(s)}
                   >
@@ -2959,31 +2961,31 @@ class Pt extends $ {
                       ?disabled=${!this.hass?.connected || this.backupActive || !!a?.busy || !!a?.uncertain}
                       .value=${String(this.intensities[s.id] ?? 0)}
                       @input=${(r) => {
-          const d = Number(
+          const h = Number(
             r.target.value
           );
           this.intensities = {
             ...this.intensities,
-            [s.id]: d === 0 ? void 0 : d
+            [s.id]: h === 0 ? void 0 : h
           };
         }}
                     />
                     <span class="intensity-graduations" aria-hidden="true"
                       >${Array.from(
           { length: s.intensity_max + 1 },
-          (r, d) => h`<span
-                            class=${(this.intensities[s.id] ?? 0) === d ? "selected" : ""}
-                            style=${`--tick-color: ${this.intensityColor(d)}`}
-                            >${d}</span
+          (r, h) => d`<span
+                            class=${(this.intensities[s.id] ?? 0) === h ? "selected" : ""}
+                            style=${`--tick-color: ${this.intensityColor(h)}`}
+                            >${h}</span
                           >`
         )}</span
                     >
                   </label>` : ""}
-              ${!t && a ? h`${a.uncertain ? h`<button
+              ${!t && a ? d`${a.uncertain ? d`<button
                           ?disabled=${a.busy || !this.hass?.connected}
                           @click=${() => this.send(s, !0)}
                         >${this.t("Retry the same send")}</button>` : ""}
-                    ${a.result?.persistence === "pending" ? h`<button
+                    ${a.result?.persistence === "pending" ? d`<button
                           ?disabled=${a.busy || !this.hass?.connected}
                           @click=${() => this.checkStatus(s)}
                         >${this.t("Check persistence")}</button>` : ""}` : ""}
@@ -2991,7 +2993,7 @@ class Pt extends $ {
       }
     )}
       </section>
-      ${!e && !this.catalogue.some((s) => !s.archived) ? h`<div class="empty-state">
+      ${!e && !this.catalogue.some((s) => !s.archived) ? d`<div class="empty-state">
             <ha-icon icon="mdi:message-outline"></ha-icon>
             <h3>${this.t("No signals available")}</h3>
             <p>${this.t("Create or restore a signal in the catalogue to get started.")}</p>
@@ -3000,7 +3002,7 @@ class Pt extends $ {
   }
   renderCategorySections(t = !1) {
     const e = this.catalogue.filter((s) => !s.archived);
-    return !e.length && !t ? h`<div class="empty-state">
+    return !e.length && !t ? d`<div class="empty-state">
         <ha-icon icon="mdi:message-outline"></ha-icon>
         <h3>${this.t("No signals available")}</h3>
         <p>${this.t("Create or restore a signal in the catalogue to get started.")}</p>
@@ -3013,33 +3015,33 @@ class Pt extends $ {
     ].map((s, a) => {
       const r = e.filter(
         (c) => (c.category_id ?? "") === s
-      ), d = this.categories.find((c) => c.id === s);
-      if (!r.length && (!t || d?.archived)) return "";
-      const o = s ? d?.label ?? r[0]?.category_label ?? this.t("Other signals") : this.t("Uncategorized");
-      return h`<section
+      ), h = this.categories.find((c) => c.id === s);
+      if (!r.length && (!t || h?.archived)) return "";
+      const o = s ? h?.label ?? r[0]?.category_label ?? this.t("Other signals") : this.t("Uncategorized");
+      return d`<section
         class=${`signal-section ${t && this.dropCategory === s ? "category-drop-target" : ""}`}
         data-category=${s}
         aria-labelledby=${`${t ? "catalogue" : "send"}-category-${a}`}
       >
         <h3 id=${`${t ? "catalogue" : "send"}-category-${a}`}>
           <ha-icon
-            .icon=${d?.icon ?? "mdi:folder-outline"}
+            .icon=${h?.icon ?? "mdi:folder-outline"}
             aria-hidden="true"
           ></ha-icon
           >${o}<span class="section-count">${r.length}</span>
         </h3>
-        ${r.length ? this.renderSignals(t, r, o) : h`<p class="category-drop-hint">${this.t("Drop a signal here to assign it to this category.")}</p>`}
+        ${r.length ? this.renderSignals(t, r, o) : d`<p class="category-drop-hint">${this.t("Drop a signal here to assign it to this category.")}</p>`}
       </section>`;
     });
   }
   async debugNotify(t) {
     t.preventDefault();
-    const e = t.currentTarget, i = new FormData(e), s = this.catalogue.find((d) => d.id === i.get("signal_id")), a = this.hass;
+    const e = t.currentTarget, i = new FormData(e), s = this.catalogue.find((h) => h.id === i.get("signal_id")), a = this.hass;
     if (!s || !a?.connected || this.debugBusy || this.backupActive) return;
     const r = this.generation;
     this.debugBusy = !0, this.debugMessage = "";
     try {
-      const d = await a.callWS({
+      const h = await a.callWS({
         type: "telepath/debug/notify",
         recipient_id: i.get("recipient_id"),
         signal_id: s.id,
@@ -3047,7 +3049,7 @@ class Pt extends $ {
         ...s.intensity_min != null ? { intensity: s.intensity_min } : {}
       });
       if (r !== this.generation) return;
-      this.debugMessage = Object.entries(d.notifications).map(([o, c]) => `${o}: ${this.t(c)}`).join(" · ");
+      this.debugMessage = Object.entries(h.notifications).map(([o, c]) => `${o}: ${this.t(c)}`).join(" · ");
     } catch {
       if (r !== this.generation) return;
       this.debugMessage = this.t("Test outcome unknown. Check the phone before trying again.");
@@ -3055,18 +3057,33 @@ class Pt extends $ {
       r === this.generation && (this.debugBusy = !1);
     }
   }
+  async clearHistory() {
+    const t = this.hass;
+    if (!t?.connected || this.historyBusy || this.backupActive || !window.confirm(this.t("Permanently delete all shared exchange history? This cannot be undone."))) return;
+    const e = this.generation;
+    this.historyBusy = !0, this.historyMessage = "";
+    try {
+      if (await t.callWS({ type: "telepath/history/clear", confirmed: !0 }), e !== this.generation) return;
+      ++this.statisticsRequest, this.statisticsBusy = !1, this.statistics = void 0, this.feedback = {}, this.historyMessage = this.t("History deleted.");
+    } catch (i) {
+      if (e !== this.generation) return;
+      this.historyMessage = this.t(i?.code === "busy" ? "A send is in progress. Try again once it has finished." : "Deletion not confirmed. Please try again.");
+    } finally {
+      this.historyBusy = !1;
+    }
+  }
   renderDebug() {
-    return h`<details ?open=${this.debugOpen} @toggle=${(t) => {
+    return d`<details ?open=${this.debugOpen} @toggle=${(t) => {
       this.debugOpen = t.currentTarget.open;
     }}>
       <summary>Debug</summary>
       <p>${this.t("Send a TEST notification without adding it to history. A successful call does not confirm delivery. Scaled signals use their minimum intensity.")}</p>
       <form @submit=${this.debugNotify}>
         <label>${this.t("Recipient")}<select name="recipient_id" required ?disabled=${this.debugBusy}>
-          ${this.participants.map((t) => h`<option value=${t.id}>${t.name}</option>`)}
+          ${this.participants.map((t) => d`<option value=${t.id}>${t.name}</option>`)}
         </select></label>
         <label>${this.t("Signal")}<select name="signal_id" required ?disabled=${this.debugBusy}>
-          ${this.catalogue.filter((t) => !t.archived).map((t) => h`<option value=${t.id}>${t.label}</option>`)}
+          ${this.catalogue.filter((t) => !t.archived).map((t) => d`<option value=${t.id}>${t.label}</option>`)}
         </select></label>
         <button type="submit" ?disabled=${this.debugBusy || this.backupActive || !this.catalogue.some((t) => !t.archived)}>${this.t("Send test notification")}</button>
       </form>
@@ -3098,7 +3115,7 @@ class Pt extends $ {
         path: "M4 7h16 M4 17h16 M9 4v6 M15 14v6"
       }
     ].filter((i) => this.availableTabs().includes(i.id));
-    return h` <header>
+    return d` <header>
         <button
           class="menu-button"
           aria-label=${this.t("Open the Home Assistant menu")}
@@ -3141,12 +3158,12 @@ class Pt extends $ {
         </div>
       </header>
       <main>
-        ${this.authorized ? "" : h`<div class="empty-state" role="status">
+        ${this.authorized ? "" : d`<div class="empty-state" role="status">
               <ha-icon icon="mdi:message-outline" aria-hidden="true"></ha-icon>
               <h2>Telepath</h2>
               <p>${this.busy ? this.t("Connecting to Telepath…") : this.t(this.status)}</p>
             </div>`}
-        ${this.authorized ? h`
+        ${this.authorized ? d`
               <section
                 role="tabpanel"
                 tabindex="0"
@@ -3158,7 +3175,7 @@ class Pt extends $ {
                   <h2>${this.t("Send")}</h2>
                   <p>${this.t("Choose a signal to send.")}</p>
                 </div>
-                ${t.length ? h`<section
+                ${t.length ? d`<section
                       class="signal-section favorites-section"
                       aria-labelledby="favorites-heading"
                     >
@@ -3211,7 +3228,7 @@ class Pt extends $ {
                   </summary>
                   <p>${this.t("Restoring makes the signal available for new sends and preserves its history.")}</p>
                   ${this.catalogue.filter((i) => i.archived).map(
-      (i) => h`<article>
+      (i) => d`<article>
                           <h3>${i.label}</h3>
                           <p class="preview">${i.message}</p>
                           <small
@@ -3247,20 +3264,27 @@ class Pt extends $ {
                 aria-labelledby="tab-advanced" ?hidden=${this.activeTab !== "advanced"}>
                 <div class="page-heading"><h2>${this.t("Advanced")}</h2></div>
                 ${this.renderDebug()}
+                ${this.hass?.user.is_admin ? d`<section>
+                  <h3>${this.t("History")}</h3>
+                  <p>${this.t("Permanently deletes exchange history for both participants. Signals, categories and preferences are preserved.")}</p>
+                  <button class="clear-history" ?disabled=${this.historyBusy || this.backupActive || !this.hass?.connected}
+                    @click=${this.clearHistory}>${this.t("Delete all history")}</button>
+                  <p role="status">${this.historyMessage}</p>
+                </section>` : ""}
               </section>
             ` : ""}
       </main>
       ${this.authorized ? this.renderEditor() : ""}
       ${this.authorized ? this.renderCategoryEditor() : ""}
       ${this.authorized ? this.renderCategories() : ""}
-      ${this.authorized ? h`
+      ${this.authorized ? d`
             <nav
               role="tablist"
               aria-label=${this.t("Telepath navigation")}
               @keydown=${this.tabKeydown}
             >
               ${e.map(
-      (i) => h`<button
+      (i) => d`<button
                     role="tab"
                     id=${`tab-${i.id}`}
                     aria-controls=${`panel-${i.id}`}

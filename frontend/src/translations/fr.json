@@ -160,5 +160,12 @@
   "called": "Appel réussi",
   "failed": "Échec",
   "timeout": "Délai dépassé",
-  "Advanced": "Avancé"
+  "Advanced": "Avancé",
+  "History": "Historique",
+  "Delete all history": "Supprimer tout l’historique",
+  "Permanently delete all shared exchange history? This cannot be undone.": "Supprimer définitivement tout l’historique partagé des échanges ? Cette action est irréversible.",
+  "Permanently deletes exchange history for both participants. Signals, categories and preferences are preserved.": "Supprime définitivement l’historique des échanges des deux participants. Les signaux, catégories et préférences sont conservés.",
+  "History deleted.": "Historique supprimé.",
+  "A send is in progress. Try again once it has finished.": "Un envoi est en cours. Réessayez une fois terminé.",
+  "Deletion not confirmed. Please try again.": "Suppression non confirmée. Veuillez réessayer."
 }
