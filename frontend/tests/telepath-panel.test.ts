@@ -1445,7 +1445,7 @@ describe("history deletion", () => {
 
 
 describe("definition deletion", () => {
-  it("offers confirmed deletion only in advanced for admins", async () => {
+  it("offers confirmed deletion in advanced for admins", async () => {
     const callWS = vi.fn().mockResolvedValueOnce(catalogueReady).mockResolvedValue({ catalogue: [], categories: [] });
     const panel = await mount({ ...session(callWS), user: { id: "a", is_admin: true } });
     const button = panel.shadowRoot!.querySelector<HTMLButtonElement>("#panel-advanced .archive-action")!;
@@ -1465,5 +1465,46 @@ describe("definition deletion", () => {
     await settle(panel);
     expect(callWS).toHaveBeenCalledWith(expect.objectContaining({ type: "telepath/definition/delete", kind: "signal", confirmed: true }));
     vi.unstubAllGlobals();
+  });
+});
+
+
+describe("catalogue deletion", () => {
+  it.each(["signal", "category"])("confirms deletion of a %s from its editor", async (kind) => {
+    const category = { id: "cat", label: "Category", version: 3, icon: "mdi:folder", archived: false };
+    const callWS = vi.fn().mockResolvedValueOnce({ ...catalogueReady,
+      catalogue: [{ ...signal, category_id: category.id }], categories: [category],
+    }).mockResolvedValue({ catalogue: [], categories: [] });
+    const panel = await mount({ ...session(callWS), user: { id: "a", is_admin: true } });
+    expect(panel.shadowRoot!.querySelector("#panel-catalogue .catalogue-delete")).toBeNull();
+    if (kind === "signal") {
+      panel.shadowRoot!.querySelector<HTMLButtonElement>("#panel-catalogue .edit-signal")!.click();
+    } else {
+      (panel as any).categoryEditing = category;
+    }
+    await settle(panel);
+    const button = panel.shadowRoot!.querySelector<HTMLButtonElement>("dialog .catalogue-delete")!;
+    expect(button.type).toBe("button");
+    expect(button).not.toBeNull();
+    const confirm = vi.fn().mockReturnValue(false);
+    vi.stubGlobal("confirm", confirm);
+    try {
+      button.click();
+      await settle(panel);
+      expect(callWS.mock.calls.some(([msg]) => msg.type === "telepath/definition/delete")).toBe(false);
+      confirm.mockReturnValue(true);
+      button.click();
+      await settle(panel);
+      expect(callWS).toHaveBeenCalledWith({ type: "telepath/definition/delete", kind,
+        definition_id: kind === "signal" ? signal.id : category.id,
+        version: kind === "signal" ? signal.version : category.version, confirmed: true });
+      expect(panel.shadowRoot!.querySelector("#panel-catalogue")!.textContent).toContain("Élément supprimé.");
+    } finally { vi.unstubAllGlobals(); }
+  });
+  it("hides catalogue deletion for non-admins", async () => {
+    const panel = await mount(session(vi.fn().mockResolvedValue(catalogueReady)));
+    panel.shadowRoot!.querySelector<HTMLButtonElement>("#panel-catalogue .edit-signal")!.click();
+    await settle(panel);
+    expect(panel.shadowRoot!.querySelector("dialog .catalogue-delete")).toBeNull();
   });
 });

@@ -906,7 +906,9 @@ export class TelepathPanel extends LitElement {
     .dialog-heading button {
       border: 0;
       background: transparent;
-      padding: 8px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
     }
     .dialog-actions {
       display: flex;
@@ -1158,20 +1160,66 @@ export class TelepathPanel extends LitElement {
       grid-column: 3;
       grid-row: 1;
       margin: 0;
-      padding: 8px 12px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      padding: 0;
       min-height: 44px;
       color: var(--error-color, #db4437);
       border-color: var(--divider-color);
+      justify-content: center;
+    }
+    .catalogue-delete {
+      color: var(--error-color, #db4437);
     }
     .delete-definition ha-icon {
       --mdc-icon-size: 20px;
     }
-    .archive-action {
+    .dialog-destructive-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-inline-end: auto;
+    }
+    .dialog-destructive-actions:empty {
+      display: none;
+    }
+    .archive-action {
       color: var(--error-color);
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+    /* Keep every action at the same touch target size. Icon-only actions use
+       the square form while text actions keep a consistent height. */
+    button,
+    .dialog-actions > button,
+    .catalogue-toolbar > button {
+      min-height: 44px;
+    }
+    /* All icons inside actions share one visual size and stay centered. */
+    button ha-icon,
+    button svg {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      --mdc-icon-size: 24px;
+      display: block;
+    }
+    .dialog-destructive-actions .catalogue-delete {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      padding: 0;
+      justify-content: center;
+    }
+    .dialog-destructive-actions .archive-action:has(.sr-only) {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      padding: 0;
+      justify-content: center;
     }
     @media (max-width: 599px) {
       .catalogue-toolbar {
@@ -2464,18 +2512,31 @@ export class TelepathPanel extends LitElement {
           ${this.t("Archiving preserves associated signals and their history.")}
         </p>
         <p role="status">${this.t(this.editorMessage)}</p>
+        <p role="status">${this.historyMessage}</p>
         <div class="dialog-actions">
+          <div class="dialog-destructive-actions">
+          ${category ? this.renderDeleteButton("category", category) : ""}
           ${category
             ? html`<button
                 type="submit"
+                class="archive-action"
                 name="toggle-archive"
+                aria-label=${category.archived ? this.t("Restore category") : this.t("Archive category")}
+                title=${category.archived ? this.t("Restore category") : this.t("Archive category")}
                 ?disabled=${this.saving || this.backupActive}
               >
+                <ha-icon
+                  icon=${category.archived ? "mdi:archive-arrow-up-outline" : "mdi:archive-outline"}
+                  aria-hidden="true"
+                ></ha-icon>
+                <span class="sr-only">
                 ${category.archived
                   ? this.t("Restore category")
                   : this.t("Archive category")}
+                </span>
               </button>`
             : ""}
+          </div>
           <button
             type="button"
             ?disabled=${this.saving}
@@ -2581,11 +2642,16 @@ export class TelepathPanel extends LitElement {
           )}
         </p>
         <p role="status">${this.t(this.editorMessage)}</p>
+        <p role="status">${this.historyMessage}</p>
         <div class="dialog-actions">
+          <div class="dialog-destructive-actions">
+          ${signal && !this.duplicating ? this.renderDeleteButton("signal", signal) : ""}
           ${signal && !this.duplicating
             ? html`<button
                 class="archive-action"
                 type="button"
+                aria-label=${this.t("Archive")}
+                title=${this.t("Archive")}
                 ?disabled=${this.saving || this.backupActive}
                 @click=${() =>
                   this.editCatalogue({
@@ -2595,9 +2661,10 @@ export class TelepathPanel extends LitElement {
                   })}
               >
                 <ha-icon icon="mdi:archive-outline" aria-hidden="true"></ha-icon
-                >${this.t("Archive")}
+                ><span class="sr-only">${this.t("Archive")}</span>
               </button>`
             : ""}
+          </div>
           <button
             class="primary"
             type="submit"
@@ -3338,6 +3405,19 @@ export class TelepathPanel extends LitElement {
     }
   }
 
+  private renderDeleteButton(kind: "signal" | "category", item: Signal | Category) {
+    if (!this.hass?.user.is_admin) return "";
+    return html`<button
+      type="button"
+      class="archive-action delete-definition catalogue-delete"
+      aria-label=${`${this.t("Delete")}: ${item.label}`}
+      title=${this.t("Delete")}
+      ?disabled=${this.historyBusy || this.saving || this.backupActive || !this.hass.connected}
+      @click=${() => this.deleteDefinition(kind, item)}
+    ><ha-icon icon="mdi:trash-can-outline" aria-hidden="true"></ha-icon>
+      <span class="sr-only">${this.t("Delete")}</span></button>`;
+  }
+
   private async deleteDefinition(kind: "signal" | "category", item: Signal | Category) {
     const hass = this.hass;
     if (!hass?.user.is_admin || !hass.connected || this.historyBusy || this.backupActive ||
@@ -3353,6 +3433,8 @@ export class TelepathPanel extends LitElement {
       if (generation !== this.generation) return;
       this.catalogue = result.catalogue;
       this.categories = result.categories;
+      this.editing = undefined;
+      this.categoryEditing = undefined;
       this.historyMessage = this.t("Item deleted.");
     } catch {
       if (generation === this.generation)
@@ -3623,6 +3705,7 @@ export class TelepathPanel extends LitElement {
                 <p role="status" aria-live="polite">
                   ${this.t(this.editorMessage)}
                 </p>
+                <p role="status" aria-live="polite">${this.historyMessage}</p>
                 ${this.renderCategorySections(true)}
                 <details>
                   <summary>
@@ -3713,10 +3796,11 @@ export class TelepathPanel extends LitElement {
                                 </div>
                                 <button class="archive-action delete-definition"
                                   aria-label=${`${this.t("Delete")} : ${item.label}`}
+                                  title=${this.t("Delete")}
                                   ?disabled=${this.historyBusy || this.saving || this.backupActive || !this.hass?.connected}
                                   @click=${() => this.deleteDefinition(kind, item)}>
                                   <ha-icon icon="mdi:trash-can-outline" aria-hidden="true"></ha-icon>
-                                  <span>${this.t("Delete")}</span>
+                                  <span class="sr-only">${this.t("Delete")}</span>
                                 </button>
                                 ${"message" in item ? html`<p class="preview">${item.message}</p>` : ""}
                                 ${item.archived ? html`<small class="catalogue-intensity">${this.t("Archived")}</small>` : ""}
