@@ -287,6 +287,19 @@ export class TelepathPanel extends LitElement {
       border: 0;
       background: transparent;
     }
+    .menu-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      padding: 12px;
+    }
+    .menu-button svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
     header span {
       font-size: var(--ha-font-size-s, 12px);
       color: var(--secondary-text-color, #627780);
@@ -3190,10 +3203,13 @@ export class TelepathPanel extends LitElement {
     ].filter(tab => this.availableTabs().includes(tab.id));
     return html` <header>
         <button
+          class="menu-button"
           aria-label=${this.t("Open the Home Assistant menu")}
           @click=${this.openMenu}
         >
-          ☰
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2"></path>
+          </svg>
         </button>
         <div><h1>Telepath</h1></div>
         <div class="header-actions">

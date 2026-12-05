@@ -36,10 +36,10 @@ const dt = (n) => new tt(typeof n == "string" ? n : n + "", void 0, B), et = (n,
   for (const i of t.cssRules) e += i.cssText;
   return dt(e);
 })(n) : n;
-const { is: ct, defineProperty: lt, getOwnPropertyDescriptor: pt, getOwnPropertyNames: gt, getOwnPropertySymbols: ut, getPrototypeOf: mt } = Object, R = globalThis, F = R.trustedTypes, vt = F ? F.emptyScript : "", bt = R.reactiveElementPolyfillSupport, A = (n, t) => n, H = { toAttribute(n, t) {
+const { is: ct, defineProperty: lt, getOwnPropertyDescriptor: pt, getOwnPropertyNames: gt, getOwnPropertySymbols: ut, getPrototypeOf: vt } = Object, R = globalThis, F = R.trustedTypes, mt = F ? F.emptyScript : "", bt = R.reactiveElementPolyfillSupport, A = (n, t) => n, H = { toAttribute(n, t) {
   switch (t) {
     case Boolean:
-      n = n ? vt : null;
+      n = n ? mt : null;
       break;
     case Object:
     case Array:
@@ -95,7 +95,7 @@ let x = class extends HTMLElement {
   }
   static _$Ei() {
     if (this.hasOwnProperty(A("elementProperties"))) return;
-    const t = mt(this);
+    const t = vt(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
@@ -248,11 +248,11 @@ let x = class extends HTMLElement {
   }
 };
 x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[A("elementProperties")] = /* @__PURE__ */ new Map(), x[A("finalized")] = /* @__PURE__ */ new Map(), bt?.({ ReactiveElement: x }), (R.reactiveElementVersions ??= []).push("2.1.2");
-const N = globalThis, W = (n) => n, P = N.trustedTypes, Y = P ? P.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, st = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, at = "?" + v, ft = `<${at}>`, y = document, z = () => y.createComment(""), S = (n) => n === null || typeof n != "object" && typeof n != "function", q = Array.isArray, yt = (n) => q(n) || typeof n?.[Symbol.iterator] == "function", O = `[ 	
+const N = globalThis, W = (n) => n, P = N.trustedTypes, Y = P ? P.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, st = "$lit$", m = `lit$${Math.random().toFixed(9).slice(2)}$`, at = "?" + m, ft = `<${at}>`, y = document, z = () => y.createComment(""), S = (n) => n === null || typeof n != "object" && typeof n != "function", j = Array.isArray, yt = (n) => j(n) || typeof n?.[Symbol.iterator] == "function", O = `[ 	
 \f\r]`, k = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, X = /-->/g, K = />/g, b = RegExp(`>|${O}(?:([^\\s"'>=/]+)(${O}*=${O}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), Z = /'/g, J = /"/g, rt = /^(?:script|style|textarea|title)$/i, xt = (n) => (t, ...e) => ({ _$litType$: n, strings: t, values: e }), h = xt(1), w = /* @__PURE__ */ Symbol.for("lit-noChange"), g = /* @__PURE__ */ Symbol.for("lit-nothing"), G = /* @__PURE__ */ new WeakMap(), f = y.createTreeWalker(y, 129);
 function nt(n, t) {
-  if (!q(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  if (!j(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Y !== void 0 ? Y.createHTML(t) : t;
 }
 const $t = (n, t) => {
@@ -262,8 +262,8 @@ const $t = (n, t) => {
     const o = n[d];
     let c, p, l = -1, u = 0;
     for (; u < o.length && (r.lastIndex = u, p = r.exec(o), p !== null); ) u = r.lastIndex, r === k ? p[1] === "!--" ? r = X : p[1] !== void 0 ? r = K : p[2] !== void 0 ? (rt.test(p[2]) && (s = RegExp("</" + p[2], "g")), r = b) : p[3] !== void 0 && (r = b) : r === b ? p[0] === ">" ? (r = s ?? k, l = -1) : p[1] === void 0 ? l = -2 : (l = r.lastIndex - p[2].length, c = p[1], r = p[3] === void 0 ? b : p[3] === '"' ? J : Z) : r === J || r === Z ? r = b : r === X || r === K ? r = k : (r = b, s = void 0);
-    const m = r === b && n[d + 1].startsWith("/>") ? " " : "";
-    a += r === k ? o + ft : l >= 0 ? (i.push(c), o.slice(0, l) + st + o.slice(l) + v + m) : o + v + (l === -2 ? d : m);
+    const v = r === b && n[d + 1].startsWith("/>") ? " " : "";
+    a += r === k ? o + ft : l >= 0 ? (i.push(c), o.slice(0, l) + st + o.slice(l) + m + v) : o + m + (l === -2 ? d : v);
   }
   return [nt(n, a + (n[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), i];
 };
@@ -280,21 +280,21 @@ class E {
     for (; (s = f.nextNode()) !== null && o.length < d; ) {
       if (s.nodeType === 1) {
         if (s.hasAttributes()) for (const l of s.getAttributeNames()) if (l.endsWith(st)) {
-          const u = p[r++], m = s.getAttribute(l).split(v), T = /([.?@])?(.*)/.exec(u);
-          o.push({ type: 1, index: a, name: T[2], strings: m, ctor: T[1] === "." ? _t : T[1] === "?" ? kt : T[1] === "@" ? At : D }), s.removeAttribute(l);
-        } else l.startsWith(v) && (o.push({ type: 6, index: a }), s.removeAttribute(l));
+          const u = p[r++], v = s.getAttribute(l).split(m), T = /([.?@])?(.*)/.exec(u);
+          o.push({ type: 1, index: a, name: T[2], strings: v, ctor: T[1] === "." ? _t : T[1] === "?" ? kt : T[1] === "@" ? At : D }), s.removeAttribute(l);
+        } else l.startsWith(m) && (o.push({ type: 6, index: a }), s.removeAttribute(l));
         if (rt.test(s.tagName)) {
-          const l = s.textContent.split(v), u = l.length - 1;
+          const l = s.textContent.split(m), u = l.length - 1;
           if (u > 0) {
             s.textContent = P ? P.emptyScript : "";
-            for (let m = 0; m < u; m++) s.append(l[m], z()), f.nextNode(), o.push({ type: 2, index: ++a });
+            for (let v = 0; v < u; v++) s.append(l[v], z()), f.nextNode(), o.push({ type: 2, index: ++a });
             s.append(l[u], z());
           }
         }
       } else if (s.nodeType === 8) if (s.data === at) o.push({ type: 2, index: a });
       else {
         let l = -1;
-        for (; (l = s.data.indexOf(v, l + 1)) !== -1; ) o.push({ type: 7, index: a }), l += v.length - 1;
+        for (; (l = s.data.indexOf(m, l + 1)) !== -1; ) o.push({ type: 7, index: a }), l += m.length - 1;
       }
       a++;
     }
@@ -381,7 +381,7 @@ class C {
     return e === void 0 && G.set(t.strings, e = new E(t)), e;
   }
   k(t) {
-    q(this._$AH) || (this._$AH = [], this._$AR());
+    j(this._$AH) || (this._$AH = [], this._$AR());
     const e = this._$AH;
     let i, s = 0;
     for (const a of t) s === e.length ? e.push(i = new C(this.O(z()), this.O(z()), this, this.options)) : i = e[s], i._$AI(a), s++;
@@ -473,7 +473,7 @@ const Et = (n, t, e) => {
   }
   return s._$AI(n), s;
 };
-const j = globalThis;
+const q = globalThis;
 class $ extends x {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
@@ -496,10 +496,10 @@ class $ extends x {
     return w;
   }
 }
-$._$litElement$ = !0, $.finalized = !0, j.litElementHydrateSupport?.({ LitElement: $ });
-const Ct = j.litElementPolyfillSupport;
+$._$litElement$ = !0, $.finalized = !0, q.litElementHydrateSupport?.({ LitElement: $ });
+const Ct = q.litElementPolyfillSupport;
 Ct?.({ LitElement: $ });
-(j.litElementVersions ??= []).push("4.2.2");
+(q.litElementVersions ??= []).push("4.2.2");
 class Tt extends $ {
   constructor() {
     super(...arguments), this.language = "en", this.error = "", this.loading = !0, this.charts = [], this.revision = 0;
@@ -686,6 +686,19 @@ class Pt extends $ {
       flex-shrink: 0;
       border: 0;
       background: transparent;
+    }
+    .menu-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      padding: 12px;
+    }
+    .menu-button svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
     }
     header span {
       font-size: var(--ha-font-size-s, 12px);
@@ -3087,10 +3100,13 @@ class Pt extends $ {
     ].filter((i) => this.availableTabs().includes(i.id));
     return h` <header>
         <button
+          class="menu-button"
           aria-label=${this.t("Open the Home Assistant menu")}
           @click=${this.openMenu}
         >
-          ☰
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2"></path>
+          </svg>
         </button>
         <div><h1>Telepath</h1></div>
         <div class="header-actions">
