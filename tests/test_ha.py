@@ -209,6 +209,23 @@ class HomeAssistantTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result, [])
             self.assertEqual(errors, ['unauthorized'])
 
+    async def test_admin_debug_notification_calls_configured_routes(self):
+        calls = []
+        self.hass.services.async_register("notify", "user1", calls.append)
+        await self.setup_with_signals()
+        communication = self.entry.runtime_data.communication
+        communication.targets[self.a.id] = ("notify.user1",)
+        signal = communication.catalogue[0]
+        results, errors = await self.communication_command(
+            self.third, "telepath/debug/notify", recipient_id=self.a.id,
+            signal_id=signal["id"], version=signal["version"],
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(results[0]["notifications"], {"notify.user1": "called"})
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0].context.user_id, self.third.id)
+        self.assertTrue(calls[0].data["title"].startswith("Telepath — TEST — "))
+
     async def test_catalogue_move_api(self):
         await self.setup_with_signals()
         signal = self.entry.runtime_data.communication.catalogue[0]

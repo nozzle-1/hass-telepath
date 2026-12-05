@@ -103,7 +103,8 @@ class Communication:
             signal = {**signal, 'label': f"TEST — {signal['label']}"}
             targets = self.targets[recipient_id]
             results = await asyncio.gather(*(self._notify(
-                target, signal, str(uuid4()), actor.user_id, intensity
+                target, signal, str(uuid4()), actor.user_id, intensity,
+                operation=Operation.DEBUG_NOTIFY,
             ) for target in targets))
             return {'notifications': dict(zip(targets, results))}
         finally:
@@ -238,11 +239,12 @@ class Communication:
             await asyncio.gather(persistence, return_exceptions=True)
             pending.notified.set()
 
-    async def _notify(self, target, signal, instance_id, user_id, intensity):
+    async def _notify(self, target, signal, instance_id, user_id, intensity,
+                      *, operation=Operation.SEND):
         async with self._fanout:
             try:
                 async with asyncio.timeout(self.timeout):
-                    await self.authorization.require(user_id, Operation.SEND)
+                    await self.authorization.require(user_id, operation)
                     return await self.notify(target, {
                         'title': f"Telepath — {signal['label']}",
                         'message': signal['message'] + (f" Intensity: {intensity}/{signal['intensity_max']}." if intensity is not None else ''),
