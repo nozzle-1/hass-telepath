@@ -375,13 +375,29 @@ class Communication:
             try:
                 async with asyncio.timeout(self.timeout):
                     await self.authorization.require(user_id, operation)
+                    emoji = (
+                        (
+                            "🟢"
+                            if intensity <= 2
+                            else "🟡"
+                            if intensity == 3
+                            else "🟠"
+                            if intensity == 4
+                            else "🔴"
+                        )
+                        if intensity is not None
+                        else ""
+                    )
                     return await self.notify(
                         target,
                         {
-                            "title": f"Telepath — {signal['label']}",
+                            "title": f"Telepath - {emoji} {signal['label']}"
+                            if emoji
+                            else f"Telepath — {signal['label']}",
                             "message": signal["message"]
                             + (
-                                f" Intensity: {intensity}/{signal['intensity_max']}."
+                                # f"\n{emoji}"
+                                f"\nIntensité: {intensity}/{signal['intensity_max']}."
                                 if intensity is not None
                                 else ""
                             ),

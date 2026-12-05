@@ -438,6 +438,21 @@ class CommunicationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.count('events'), 3)
         self.assertEqual(peak, 4)
 
+    async def test_notification_intensity_emoji(self):
+        signal = {**self.signal, 'intensity_min': 1, 'intensity_max': 5}
+        for intensity, emoji in ((1, '🟢'), (2, '🟢'), (3, '🟡'), (4, '🟠'), (5, '🔴')):
+            with self.subTest(intensity=intensity):
+                await self.communication._notify('notify.mobile_app_a', signal,
+                    str(uuid4()), 'a', intensity)
+                self.assertEqual(self.notify.await_args.args[1]['title'],
+                    f"{emoji} Telepath - {signal['label']}")
+                self.assertEqual(self.notify.await_args.args[1]['message'],
+                    f"{signal['message']}\n{emoji} Intensity: {intensity}/5.")
+        await self.communication._notify('notify.mobile_app_a', self.signal,
+            str(uuid4()), 'a', None)
+        self.assertEqual(self.notify.await_args.args[1]['message'], self.signal['message'])
+        self.assertEqual(self.notify.await_args.args[1]['title'], f"Telepath — {self.signal['label']}")
+
     async def test_intensity_is_optional_validated_frozen_and_idempotent(self):
         # A version can declare a scale; test pulses deliberately have none.
         for value in (0, 3, True, 2.5):
