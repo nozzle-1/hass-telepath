@@ -391,9 +391,9 @@ class Communication:
                     return await self.notify(
                         target,
                         {
-                            "title": f"Telepath - {emoji} {signal['label']}"
+                            "title": f"Telepath | {emoji} {signal['label']}"
                             if emoji
-                            else f"Telepath — {signal['label']}",
+                            else f"Telepath | {signal['label']}",
                             "message": signal["message"]
                             + (
                                 # f"\n{emoji}"
@@ -404,7 +404,7 @@ class Communication:
                             "data": {
                                 "tag": instance_id,
                                 "notification_icon": signal["icon"],
-                                "push": {"sound": "none"},
+                                "push": {"sound": "default"},
                             },
                         },
                         user_id,
